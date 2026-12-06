@@ -103,6 +103,54 @@ export default {
         return json({ error: "No se pudieron consultar los marcadores en directo.", detail: String(error && error.message || error).slice(0, 180) }, 502);
       }
     }
+
+    if (url.pathname === "/api/broadcast") {
+      const competition = (url.searchParams.get("competition") || "laliga").toLowerCase();
+      const slug = competition.includes("premier") ? "premier" : competition.includes("bundes") ? "bundesliga" : competition.includes("serie") ? "seriea" : competition.includes("ligue") ? "ligue1" : competition.includes("champions") ? "champions" : "laliga";
+      const home = (url.searchParams.get("home") || "").trim();
+      const away = (url.searchParams.get("away") || "").trim();
+      const result = { available: false, confirmed: false, channel: "", platform: "", note: "No hay una emisión concreta confirmada para este encuentro.", source: "", source_url: "" };
+      if (slug === "laliga") {
+        try {
+          const sourceUrl = "https://www.movistar.es/tv/agenda-deportiva/calendario-laliga-futbol-televisados";
+          const upstream = await fetch(sourceUrl, { headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)" }, cf: { cacheTtl: 900, cacheEverything: true } });
+          if (upstream.ok) {
+            const raw = await upstream.text();
+            const plain = raw.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ");
+            const norm = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+            const text = norm(plain), h = norm(home), a = norm(away);
+            const hi = text.indexOf(h), ai = text.indexOf(a);
+            if (h && a && hi >= 0 && ai >= 0 && Math.abs(hi - ai) < 1800) {
+              const snippet = plain.slice(Math.max(0, Math.min(hi, ai) - 200), Math.max(hi, ai) + 500);
+              const dial = snippet.match(/Dial\s*:?\s*([0-9]+(?:\s*\/\s*[0-9]+)*)/i);
+              if (dial) {
+                const d = dial[1].replace(/\s+/g, "");
+                result.available = true; result.confirmed = true;
+                result.channel = d === "54/57" ? "LALIGA TV por M+" : d === "55/58" ? "DAZN LALIGA por M+" : "Dial " + d;
+                result.platform = "Movistar Plus+";
+                result.note = "Canal indicado en la guía televisiva de Movistar para este partido.";
+                result.source = "Guía oficial de Movistar"; result.source_url = sourceUrl;
+              }
+            }
+          }
+        } catch (_) {}
+      } else {
+        const rights = {
+          champions: ["Movistar Plus+", "Liga de Campeones por M+", "https://es.uefa.com/uefachampionsleague/news/0258-0e9533031260-37a6195f5f8a-1000--donde-ver-la-uefa-champions-league-television-y-streamings-en-d/"],
+          premier: ["DAZN", "DAZN", "https://selectra.es/internet-telefono/deportes/futbol"],
+          bundesliga: ["DAZN", "DAZN", "https://selectra.es/internet-telefono/deportes/futbol"],
+          seriea: ["DAZN", "DAZN", "https://selectra.es/internet-telefono/deportes/futbol"],
+          ligue1: ["DAZN", "DAZN", "https://selectra.es/internet-telefono/deportes/futbol"]
+        };
+        if (rights[slug]) {
+          result.available = true; result.platform = rights[slug][0]; result.channel = rights[slug][1];
+          result.source = slug === "champions" ? "UEFA" : "Guía de derechos 2026/27";
+          result.source_url = rights[slug][2];
+          result.note = "Plataforma con derechos de la competición en España. La señal exacta de este partido puede variar y no está confirmada individualmente.";
+        }
+      }
+      return json(result, 200, { "cache-control": "public, max-age=900" });
+    }
     if (url.pathname === "/api/news") {
       const cache = caches.default;
       const cacheKey = new Request("https://goalninety-cache.invalid/news-laliga-es");
