@@ -62,58 +62,67 @@ export default {
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
       const feeds = [
-        "https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/",
-        "https://e00-marca.uecdn.es/rss/futbol/primera-division.xml",
-        "https://feeds.footballco.com/goal/feed/q2kz6pljdf9xr2hi",
-        "https://www.marca.com/rss/googlenews/portada.xml"
+        { url: "https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/", name: "AS" },
+        { url: "https://e00-marca.uecdn.es/rss/futbol/primera-division.xml", name: "MARCA LaLiga" },
+        { url: "https://feeds.footballco.com/goal/feed/q2kz6pljdf9xr2hi", name: "GOAL" },
+        { url: "https://e00-marca.uecdn.es/rss/portada.xml", name: "MARCA" }
       ];
       const decode = value => value
-        .replace(/<!\[CDATA\[|\]\]>/g, "")
+        .replace(/<!\\[CDATA\\[|\\]\\]>/g, "")
         .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
         .replace(/&#39;/g, "'").replace(/&apos;/g, "'")
         .replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
-      for (const feedUrl of feeds) {
+      const diagnostics = [];
+      for (const feed of feeds) {
         try {
-          const upstream = await fetch(feedUrl, {
+          const upstream = await fetch(feed.url, {
             headers: {
-              "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.1)",
-              "accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8"
-            }
+              "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.2; +https://github.com/davidijoficial-byte/goalninety)",
+              "accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
+            },
+            cf: { cacheTtl: 300, cacheEverything: true }
           });
-          if (!upstream.ok) continue;
+          if (!upstream.ok) {
+            diagnostics.push(feed.name + ": HTTP " + upstream.status);
+            continue;
+          }
           const xml = await upstream.text();
-          if (!/<item[\s>]/i.test(xml)) continue;
-          const items = [...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)]
-            .slice(0, 15)
-            .map(match => {
-              const field = name => {
-                const pattern = new RegExp("<(?:[\\w.-]+:)?" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?" + name + ">", "i");
-                const found = match[1].match(pattern);
-                return found ? decode(found[1]) : "";
-              };
-              let articleUrl = field("link");
-              try {
-                const parsed = new URL(articleUrl);
-                const realUrl = parsed.searchParams.get("url");
-                if (realUrl) articleUrl = realUrl;
-              } catch {}
-              return {
-                title: field("title"),
-                url: articleUrl,
-                published: field("pubDate"),
-                source: field("source") || field("Source")
-              };
-            })
-            .filter(item => item.title && item.url && /^https?:\/\//i.test(item.url));
-          if (!items.length) continue;
+          const blocks = [...xml.matchAll(/<(?:[\\w.-]+:)?(?:item|entry)(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?(?:item|entry)>/gi)];
+          if (!blocks.length) {
+            diagnostics.push(feed.name + ": formato RSS/Atom no reconocido");
+            continue;
+          }
+          const items = blocks.slice(0, 20).map(match => {
+            const field = name => {
+              const pattern = new RegExp("<(?:[\\\\w.-]+:)?" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\\\w.-]+:)?" + name + ">", "i");
+              const found = match[1].match(pattern);
+              return found ? decode(found[1].replace(/<[^>]+>/g, " ")) : "";
+            };
+            let articleUrl = field("link");
+            if (!articleUrl) {
+              const linkTag = match[1].match(/<(?:[\\w.-]+:)?link\\b[^>]*href=["']([^"']+)["'][^>]*\\/?\\s*>/i);
+              if (linkTag) articleUrl = decode(linkTag[1]);
+            }
+            const published = field("pubDate") || field("published") || field("updated") || field("dc:date");
+            return {
+              title: field("title"),
+              url: articleUrl,
+              published,
+              source: field("source") || feed.name
+            };
+          }).filter(item => item.title && item.url && /^https?:\\/\\//i.test(item.url));
+          if (!items.length) {
+            diagnostics.push(feed.name + ": no se encontraron titulares válidos");
+            continue;
+          }
           const response = json(items, 200, { "cache-control": "public, max-age=900" });
           await cache.put(cacheKey, response.clone());
           return response;
         } catch (error) {
-          // Prueba la siguiente fuente RSS si una de ellas no responde.
+          diagnostics.push(feed.name + ": " + String(error && error.message || error).slice(0, 120));
         }
       }
-      return json({ error: "Las fuentes de noticias no están disponibles temporalmente." }, 502);
+      return json({ error: "No se pudo leer ninguna fuente de noticias.", diagnostics }, 502);
     }
     if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
 
