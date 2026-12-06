@@ -134,6 +134,57 @@ export default {
             }
           }
         } catch (_) {}
+        // Respaldo: calendario oficial de LALIGA, que publica el operador por encuentro.
+        if (!result.confirmed) {
+          try {
+            const officialUrl = "https://iaas-public-front-pro.laliga.com/clubes/r-racing-club/proximos-partidos";
+            const official = await fetch(officialUrl, {
+              headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)", "accept": "text/html" },
+              cf: { cacheTtl: 900, cacheEverything: true }
+            });
+            if (official.ok) {
+              const html = await official.text();
+              const plain = html
+                .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
+                .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+                .replace(/<[^>]+>/g, " ")
+                .replace(/&nbsp;|&#160;/gi, " ")
+                .replace(/&amp;/gi, "&")
+                .replace(/&quot;/gi, '"')
+                .replace(/&#39;|&apos;/gi, "'")
+                .replace(/\\s+/g, " ");
+              const norm = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+              const text = norm(plain), h = norm(home), a = norm(away);
+              const hi = text.indexOf(h);
+              const aliases = [a, "r racing club", "racing club", "racing de santander"].filter(Boolean);
+              let ai = -1;
+              for (const alias of aliases) {
+                const found = text.indexOf(norm(alias), Math.max(0, hi));
+                if (found >= 0 && (ai < 0 || found < ai)) ai = found;
+              }
+              if (hi >= 0 && ai >= 0 && ai - hi < 900) {
+                const snippet = plain.slice(Math.max(0, Math.min(hi, ai) - 180), Math.max(hi, ai) + 420);
+                if (/\\bDAZN\\b/i.test(snippet)) {
+                  result.available = true;
+                  result.confirmed = true;
+                  result.channel = "DAZN LaLiga";
+                  result.platform = "DAZN";
+                  result.note = "Operador indicado para este encuentro en el calendario oficial de LALIGA.";
+                  result.source = "Calendario oficial de LALIGA";
+                  result.source_url = officialUrl;
+                } else if (/Movistar\\s*LALIGA/i.test(snippet)) {
+                  result.available = true;
+                  result.confirmed = true;
+                  result.channel = "Movistar LALIGA";
+                  result.platform = "Movistar Plus+";
+                  result.note = "Operador indicado para este encuentro en el calendario oficial de LALIGA.";
+                  result.source = "Calendario oficial de LALIGA";
+                  result.source_url = officialUrl;
+                }
+              }
+            }
+          } catch (_) {}
+        }
       } else {
         const rights = {
           champions: ["Movistar Plus+", "Liga de Campeones por M+", "https://es.uefa.com/uefachampionsleague/news/0258-0e9533031260-37a6195f5f8a-1000--donde-ver-la-uefa-champions-league-television-y-streamings-en-d/"],
