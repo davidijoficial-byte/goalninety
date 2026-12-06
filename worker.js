@@ -61,25 +61,57 @@ export default {
       const cacheKey = new Request("https://goalninety-cache.invalid/news-laliga-es");
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
-      try {
-        const feedUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent("LaLiga fútbol España") + "&hl=es&gl=ES&ceid=ES:es";
-        const upstream = await fetch(feedUrl, { headers: { "user-agent": "GOALNINETY/1.0 news-reader" } });
-        if (!upstream.ok) return json({ error: "No se han podido consultar las noticias." }, 502);
-        const xml = await upstream.text();
-        const decode = value => value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-        const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 15).map(match => {
-          const field = name => {
-            const found = match[1].match(new RegExp("<" + name + ">([\\s\\S]*?)</" + name + ">"));
-            return found ? decode(found[1].replace(/<!\[CDATA\[|\]\]>/g, "").trim()) : "";
-          };
-          return { title: field("title"), url: field("link"), published: field("pubDate"), source: field("source") };
-        }).filter(item => item.title && item.url);
-        const response = json(items, 200, { "cache-control": "public, max-age=900" });
-        await cache.put(cacheKey, response.clone());
-        return response;
-      } catch (error) {
-        return json({ error: "Error consultando las noticias externas." }, 502);
+      const feeds = [
+        "https://www.bing.com/news/search?q=" + encodeURIComponent("LaLiga fútbol España") + "&format=rss&setmkt=es-ES",
+        "https://news.google.com/rss/search?q=" + encodeURIComponent("LaLiga fútbol España") + "&hl=es&gl=ES&ceid=ES:es"
+      ];
+      const decode = value => value
+        .replace(/<!\\[CDATA\\[|\\]\\]>/g, "")
+        .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'").replace(/&apos;/g, "'")
+        .replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+      for (const feedUrl of feeds) {
+        try {
+          const upstream = await fetch(feedUrl, {
+            headers: {
+              "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.1)",
+              "accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8"
+            }
+          });
+          if (!upstream.ok) continue;
+          const xml = await upstream.text();
+          if (!/<item[\\s>]/i.test(xml)) continue;
+          const items = [...xml.matchAll(/<item(?:\\s[^>]*)?>([\\s\\S]*?)<\\/item>/gi)]
+            .slice(0, 15)
+            .map(match => {
+              const field = name => {
+                const pattern = new RegExp("<(?:[\\\\w.-]+:)?" + name + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</(?:[\\\\w.-]+:)?" + name + ">", "i");
+                const found = match[1].match(pattern);
+                return found ? decode(found[1]) : "";
+              };
+              let articleUrl = field("link");
+              try {
+                const parsed = new URL(articleUrl);
+                const realUrl = parsed.searchParams.get("url");
+                if (realUrl) articleUrl = realUrl;
+              } catch {}
+              return {
+                title: field("title"),
+                url: articleUrl,
+                published: field("pubDate"),
+                source: field("source") || field("Source")
+              };
+            })
+            .filter(item => item.title && item.url && /^https?:\\/\\//i.test(item.url));
+          if (!items.length) continue;
+          const response = json(items, 200, { "cache-control": "public, max-age=900" });
+          await cache.put(cacheKey, response.clone());
+          return response;
+        } catch (error) {
+          // Prueba la siguiente fuente RSS si una de ellas no responde.
+        }
       }
+      return json({ error: "Las fuentes de noticias no están disponibles temporalmente." }, 502);
     }
     if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
 
