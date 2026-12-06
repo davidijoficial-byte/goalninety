@@ -166,33 +166,50 @@ export default {
       if (!name) return json({ error: "Indica el nombre del jugador." }, 400);
       const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
       const cache = caches.default;
-      const cacheKey = new Request("https://goalninety-cache.invalid/player-photo-" + encodeURIComponent(normalize(name)) + "-" + encodeURIComponent(normalize(team)));
+      const cacheKey = new Request("https://goalninety-cache.invalid/player-photo-v2-" + encodeURIComponent(normalize(name)) + "-" + encodeURIComponent(normalize(team)));
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
+      let photo = "";
       try {
         const endpoint = "https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=" + encodeURIComponent(name);
         const upstream = await fetch(endpoint, { headers: { "accept": "application/json", "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)" } });
-        if (!upstream.ok) return json({ error: "No se pudo consultar la foto." }, 502);
-        const body = await upstream.json();
-        const players = Array.isArray(body.player) ? body.player : [];
-        const wantedName = normalize(name);
-        const wantedTeam = normalize(team);
-        const exact = players.filter(player => normalize(player.strPlayer) === wantedName);
-        const matching = exact.length === 1 ? exact[0] : (wantedTeam ? exact.find(player => normalize(player.strTeam) === wantedTeam) : null);
-        const photo = matching && (matching.strCutout || matching.strThumb || matching.strRender);
-        let host = "";
-        try { host = new URL(photo).hostname; } catch (_) {}
-        if (!photo || !host.endsWith("thesportsdb.com")) {
-          const missing = new Response(null, { status: 404, headers: { "cache-control": "public, max-age=21600" } });
-          await cache.put(cacheKey, missing.clone());
-          return missing;
+        if (upstream.ok) {
+          const body = await upstream.json();
+          const players = Array.isArray(body.player) ? body.player : [];
+          const wantedName = normalize(name);
+          const wantedTeam = normalize(team);
+          const exact = players.filter(player => normalize(player.strPlayer) === wantedName);
+          const teamMatch = exact.find(player => normalize(player.strTeam) === wantedTeam) ||
+            exact.find(player => wantedTeam && (normalize(player.strTeam).includes(wantedTeam) || wantedTeam.includes(normalize(player.strTeam))));
+          const matching = exact.length === 1 ? exact[0] : teamMatch;
+          photo = matching && (matching.strCutout || matching.strThumb || matching.strRender) || "";
         }
-        const response = new Response(null, { status: 302, headers: { "location": photo, "cache-control": "public, max-age=604800" } });
-        await cache.put(cacheKey, response.clone());
-        return response;
-      } catch (error) {
-        return json({ error: "Error al buscar la foto del jugador.", detail: String(error && error.message || error).slice(0, 120) }, 502);
+      } catch (_) {}
+      if (!photo) {
+        try {
+          const wikiUrl = "https://en.wikipedia.org/w/api.php?action=query&titles=" + encodeURIComponent(name) +
+            "&redirects=1&prop=pageimages%7Cextracts&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=500&format=json";
+          const wiki = await fetch(wikiUrl, { headers: { "accept": "application/json", "user-agent": "GOALNINETY/1.0 (football player photo lookup)" } });
+          if (wiki.ok) {
+            const data = await wiki.json();
+            const pages = Object.values(data.query && data.query.pages || {});
+            const page = pages.find(item => item && item.thumbnail && normalize(item.title) === normalize(name) &&
+              /footballer|football player|soccer player|professional football/i.test(item.extract || ""));
+            if (page) photo = page.thumbnail.source || "";
+          }
+        } catch (_) {}
       }
+      let host = "";
+      try { host = new URL(photo).hostname; } catch (_) {}
+      const allowedHost = host.endsWith("thesportsdb.com") || host === "upload.wikimedia.org" || host.endsWith(".wikimedia.org");
+      if (!photo || !allowedHost) {
+        const missing = new Response(null, { status: 404, headers: { "cache-control": "public, max-age=21600" } });
+        await cache.put(cacheKey, missing.clone());
+        return missing;
+      }
+      const response = new Response(null, { status: 302, headers: { "location": photo, "cache-control": "public, max-age=604800" } });
+      await cache.put(cacheKey, response.clone());
+      return response;
     }
     if (url.pathname === "/api/players") {
       if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
