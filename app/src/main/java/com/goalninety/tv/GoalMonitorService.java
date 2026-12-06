@@ -121,7 +121,7 @@ public class GoalMonitorService extends Service {
             JSONObject match = live.optJSONObject(i);
             if (match == null) continue;
             String id = match.optString("id", "");
-            if (id.isEmpty()) id = match.optString("date", "") + "_" + match.optJSONObject("home_team").optString("name", "") + "_" + match.optJSONObject("away_team").optString("name", "");
+            if (id.isEmpty()) id = match.optString("date", "") + "_" + (match.optJSONObject("home_team") == null ? "" : match.optJSONObject("home_team").optString("name", "")) + "_" + (match.optJSONObject("away_team") == null ? "" : match.optJSONObject("away_team").optString("name", ""));
             JSONObject homeTeam = match.optJSONObject("home_team");
             JSONObject awayTeam = match.optJSONObject("away_team");
             if (homeTeam == null) homeTeam = new JSONObject();
