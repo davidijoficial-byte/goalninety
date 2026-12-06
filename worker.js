@@ -271,6 +271,33 @@ export default {
       const key = "players-laliga-" + [team, name.toLowerCase(), playerId, position].join("-");
       return api("/soccerplayers", params, env, key);
     }
+    if (url.pathname === "/api/match-stats") {
+      const id = (url.searchParams.get("id") || "").trim();
+      const competitions = { laliga: "esp.1", premier: "eng.1", bundesliga: "ger.1", seriea: "ita.1", ligue1: "fra.1", champions: "uefa.champions" };
+      const code = competitions[url.searchParams.get("competition") || "laliga"] || competitions.laliga;
+      if (!/^\d{1,20}$/.test(id)) return json({ error: "Identificador de partido no válido." }, 400);
+      const cache = caches.default;
+      const key = new Request("https://goalninety-cache.invalid/match-stats-" + code + "-" + id);
+      const cached = await cache.match(key);
+      if (cached) return cached;
+      try {
+        const upstream = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/summary?event=" + encodeURIComponent(id), { headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)", "accept": "application/json" }, cf: { cacheTtl: 30, cacheEverything: true } });
+        if (!upstream.ok) return json({ error: "Las estadísticas del partido no están disponibles.", provider_status: upstream.status }, 502);
+        const body = await upstream.json();
+        const teams = body.boxscore && Array.isArray(body.boxscore.teams) ? body.boxscore.teams : [];
+        const home = teams.find(t => t.team && t.team.homeAway === "home") || teams[0] || {};
+        const away = teams.find(t => t.team && t.team.homeAway === "away") || teams[1] || {};
+        const toMap = team => Object.fromEntries((Array.isArray(team.statistics) ? team.statistics : []).map(s => [String(s.name || s.label || ""), s.displayValue ?? s.value ?? "—"]));
+        const hm = toMap(home), aw = toMap(away);
+        const labels = [...new Set([...Object.keys(hm), ...Object.keys(aw)])];
+        const stats = labels.map(label => ({ label: label.replace(/([A-Z])/g, " $1").trim(), home: hm[label] ?? "—", away: aw[label] ?? "—" }));
+        const response = json({ available: stats.length > 0, stats }, 200, { "cache-control": "public, max-age=30" });
+        await cache.put(key, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "No se pudieron consultar las estadísticas del partido.", detail: String(error && error.message || error).slice(0, 160) }, 502);
+      }
+    }
     if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
 
     if (url.pathname === "/api/standings") {
