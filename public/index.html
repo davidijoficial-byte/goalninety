@@ -513,31 +513,48 @@ async function loadMatchVideos(match){
     videos=Array.isArray(data.videos)?data.videos:[];
    }catch(apiError){try{videos=await fromSummary(match.id)}catch(e){}}
    if(!videos.length){
+    // Fallback tolerante: ESPN puede registrar el mismo encuentro con
+    // nombres abreviados y diferencias de fecha/zona horaria.
     try{
      const rawDate=match.start_time||match.date;
      const date=rawDate?new Date(rawDate):null;
+     const home=normalizeTeamName(match.home_team?.name||'');
+     const away=normalizeTeamName(match.away_team?.name||'');
+     const tokens=value=>normalizeTeamName(value).split(' ').filter(x=>x.length>2&&!['fc','cf','club','the'].includes(x));
+     const similarity=(a,b)=>{
+      const aa=tokens(a),bb=tokens(b);if(!aa.length||!bb.length)return 0;
+      const common=aa.filter(x=>bb.some(y=>x===y||x.startsWith(y)||y.startsWith(x))).length;
+      return common/Math.max(aa.length,bb.length);
+     };
      if(date&&!Number.isNaN(date.getTime())){
-      const day=date.toISOString().slice(0,10).replace(/-/g,'');
-      const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+league+'/scoreboard?dates='+day);
-      if(response.ok){
-       const board=await response.json(),home=normalizeTeamName(match.home_team?.name||''),away=normalizeTeamName(match.away_team?.name||'');
-       const event=(board.events||[]).find(item=>{
-        const competitors=item.competitions?.[0]?.competitors||[];
-        const h=competitors.find(c=>c.homeAway==='home')?.team?.displayName||competitors[0]?.team?.displayName||'';
-        const a=competitors.find(c=>c.homeAway==='away')?.team?.displayName||competitors[1]?.team?.displayName||'';
-        return normalizeTeamName(h)===home&&normalizeTeamName(a)===away;
-       });
-       if(event?.id){
-        videos=await fromSummary(event.id);
-        // ESPN suele publicar el enlace oficial de highlights en el scoreboard,
-        // aunque el endpoint summary no devuelva elementos en body.videos.
-        if(!videos.length){
-         const links=Array.isArray(event.links)?event.links:[];
-         const highlight=links.find(link=>(link.rel||[]).includes('highlights')&&/^https?:\/\//.test(link.href||''));
-         const summary=links.find(link=>(link.rel||[]).includes('summary')&&/^https?:\/\//.test(link.href||''));
-         const official=highlight||summary;
-         if(official)videos=[{title:highlight?'Resumen y mejores jugadas':'Resumen oficial del partido',description:'Contenido oficial disponible en ESPN',url:official.href,thumbnail:'',duration:null}];
+      const days=[-1,0,1].map(offset=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()+offset);return d.toISOString().slice(0,10).replace(/-/g,'')});
+      let candidates=[];
+      for(const day of days){
+       try{
+        const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+league+'/scoreboard?dates='+day);
+        if(!response.ok)continue;
+        const board=await response.json();
+        for(const item of board.events||[]){
+         const competitors=item.competitions?.[0]?.competitors||[];
+         const h=competitors.find(c=>c.homeAway==='home')?.team?.displayName||'';
+         const a=competitors.find(c=>c.homeAway==='away')?.team?.displayName||'';
+         const direct=(similarity(home,h)+similarity(away,a))/2;
+         const reverse=(similarity(home,a)+similarity(away,h))/2;
+         const score=Math.max(direct,reverse);
+         if(score>=0.5)candidates.push({event:item,score});
         }
+       }catch(e){}
+      }
+      candidates.sort((a,b)=>b.score-a.score);
+      const event=candidates[0]?.event;
+      if(event?.id){
+       videos=await fromSummary(event.id);
+       if(!videos.length){
+        const links=[...(Array.isArray(event.links)?event.links:[]),...(Array.isArray(event.competitions?.[0]?.links)?event.competitions[0].links:[])];
+        const highlight=links.find(link=>(Array.isArray(link.rel)?link.rel:[]).some(rel=>String(rel).toLowerCase().includes('highlight'))&&String(link.href||'').startsWith('http'));
+        const summary=links.find(link=>(Array.isArray(link.rel)?link.rel:[]).some(rel=>String(rel).toLowerCase().includes('summary'))&&String(link.href||'').startsWith('http'));
+        const official=highlight||summary;
+        if(official)videos=[{title:highlight?'Resumen y mejores jugadas':'Resumen oficial del partido',description:'Abrir contenido oficial del encuentro en ESPN',url:official.href,thumbnail:'',duration:null}];
        }
       }
      }
