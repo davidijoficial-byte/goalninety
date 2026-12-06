@@ -496,17 +496,41 @@ async function loadMatchVideos(match){
   try{
    const comp=String(match.competition||'LaLiga').toLowerCase();
    const slug=comp.includes('premier')?'premier':comp.includes('bundes')?'bundesliga':comp.includes('serie')?'seriea':comp.includes('ligue')?'ligue1':comp.includes('champions')?'champions':'laliga';
-   let data;
-   try{data=await request('/api/match-videos?id='+encodeURIComponent(match.id)+'&competition='+slug)}
-   catch(apiError){
-    const codes={laliga:'esp.1',premier:'eng.1',bundesliga:'ger.1',seriea:'ita.1',ligue1:'fra.1',champions:'uefa.champions'};
-    const upstream=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+(codes[slug]||'esp.1')+'/summary?event='+encodeURIComponent(match.id));
-    if(!upstream.ok)throw apiError;
-    const body=await upstream.json();
+   const codes={laliga:'esp.1',premier:'eng.1',bundesliga:'ger.1',seriea:'ita.1',ligue1:'fra.1',champions:'uefa.champions'};
+   const league=codes[slug]||'esp.1';
+   const normalizeVideo=item=>({title:item.headline||item.title||item.description||'Vídeo del partido',description:item.description||'',url:item.links?.web?.href||item.links?.source?.href||item.links?.mobile?.href||item.url||'',thumbnail:item.thumbnail||item.images?.[0]?.url||item.image?.url||'',duration:item.duration||null});
+   const fromSummary=async eventId=>{
+    const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+league+'/summary?event='+encodeURIComponent(eventId));
+    if(!response.ok)throw new Error('Resumen no disponible');
+    const body=await response.json();
     const raw=Array.isArray(body.videos)?body.videos:(Array.isArray(body.content?.videos)?body.content.videos:[]);
-    data={videos:raw.map(item=>({title:item.headline||item.title||item.description||'Vídeo del partido',description:item.description||'',url:item.links?.web?.href||item.links?.source?.href||item.links?.mobile?.href||item.url||'',thumbnail:item.thumbnail||item.images?.[0]?.url||item.image?.url||'',duration:item.duration||null})).filter(v=>(v.url||'').startsWith('https://')||(v.url||'').startsWith('http://'))};
+    return raw.map(normalizeVideo).filter(v=>(v.url||'').startsWith('https://')||(v.url||'').startsWith('http://'));
+   };
+   let videos=[];
+   try{
+    const data=await request('/api/match-videos?id='+encodeURIComponent(match.id)+'&competition='+slug);
+    videos=Array.isArray(data.videos)?data.videos:[];
+   }catch(apiError){try{videos=await fromSummary(match.id)}catch(e){}}
+   if(!videos.length){
+    try{
+     const rawDate=match.start_time||match.date;
+     const date=rawDate?new Date(rawDate):null;
+     if(date&&!Number.isNaN(date.getTime())){
+      const day=date.toISOString().slice(0,10).replace(/-/g,'');
+      const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+league+'/scoreboard?dates='+day);
+      if(response.ok){
+       const board=await response.json(),home=normalizeTeamName(match.home_team?.name||''),away=normalizeTeamName(match.away_team?.name||'');
+       const event=(board.events||[]).find(item=>{
+        const competitors=item.competitions?.[0]?.competitors||[];
+        const h=competitors.find(c=>c.homeAway==='home')?.team?.displayName||competitors[0]?.team?.displayName||'';
+        const a=competitors.find(c=>c.homeAway==='away')?.team?.displayName||competitors[1]?.team?.displayName||'';
+        return normalizeTeamName(h)===home&&normalizeTeamName(a)===away;
+       });
+       if(event?.id)videos=await fromSummary(event.id);
+      }
+     }
+    }catch(e){}
    }
-   const videos=Array.isArray(data.videos)?data.videos:[];
    if(!videos.length){host.innerHTML='<div class="match-video-empty">Todavía no hay vídeos o resúmenes publicados para este partido. Esta sección se actualizará cuando ESPN los facilite.</div>';return}
    host.innerHTML='<div class="match-video-grid">'+videos.map(v=>{
     const url=(v.url||'').startsWith('https://')||(v.url||'').startsWith('http://')?v.url:'#';
@@ -516,6 +540,7 @@ async function loadMatchVideos(match){
    }).join('')+'</div>';
   }catch(e){host.innerHTML='<div class="match-video-empty">No se han podido cargar los vídeos ahora mismo. Puedes volver a intentarlo más tarde.</div>'}
 }
+
 async function loadMatchStats(match){const host=$('#matchStats');if(!host)return;if(!match?.id||match.status!=='in_progress'){host.innerHTML='<div class="notice">Las estadísticas detalladas se muestran cuando el proveedor las publica para un partido en directo.</div>';return}host.innerHTML='<p class="muted">Consultando estadísticas oficiales del encuentro…</p>';try{const comp=String(match.competition||'LaLiga').toLowerCase();const slug=comp.includes('premier')?'premier':comp.includes('bundes')?'bundesliga':comp.includes('serie')?'seriea':comp.includes('ligue')?'ligue1':comp.includes('champions')?'champions':'laliga';const data=await request('/api/match-stats?id='+encodeURIComponent(match.id)+'&competition='+slug);host.innerHTML=renderMatchStats(data)}catch(e){host.innerHTML='<div class="notice">No se han podido cargar las estadísticas: '+esc(e.message)+'</div>'}}
 function renderPitch(match){return '<section class="live-pitch-wrap"><div class="section-head"><h2>Seguimiento del partido</h2><span class="season">En directo</span></div><div class="live-pitch"><i class="pitch-box top"></i><i class="pitch-box bottom"></i><div class="pitch-side-label">'+esc(match.home_team?.name||"Local")+' · '+Number(match.home_score||0)+'</div><div class="pitch-side-label" style="margin-top:auto">'+esc(match.away_team?.name||"Visitante")+' · '+Number(match.away_score||0)+'</div></div><p class="muted" style="margin:10px 0 0">Vista del terreno de juego y marcador. Los acontecimientos se muestran en el relato del partido cuando están disponibles.</p></section>'}
 let detailReturnView='inicio',detailMatch=null;
