@@ -48,7 +48,8 @@ footer{text-align:center;color:#8fa197;font-size:11px;padding:22px}
 </section></main><footer>GOALNINETY · Proyecto independiente · Datos de API Ninjas · No afiliado a LaLiga</footer>
 <script>
 const $=s=>document.querySelector(s);
-let apiBase=localStorage.getItem('gn_worker_url')||'';
+const DEFAULT_API_BASE='https://goalninety-api.davidijoficial.workers.dev';
+let apiBase=localStorage.getItem('gn_worker_url')||DEFAULT_API_BASE;
 let standings=[],matches=[],clubs=[],matchOffset=0,loading=false;
 $('#workerUrl').value=apiBase;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
