@@ -282,15 +282,14 @@ export default {
       return api("/soccerclubs", params, env, "clubs-laliga-" + (team || "all"));
     }
     if (url.pathname === "/api/matches") {
-      const offset = Math.max(0, Math.min(350, Number(url.searchParams.get("offset") || 0)));
       const team = url.searchParams.get("team");
       const requestedStatus = url.searchParams.get("status");
       const allowedStatuses = ["scheduled", "in_progress", "final", "postponed", "canceled", "suspended", "delayed"];
       const status = allowedStatuses.includes(requestedStatus) ? requestedStatus : "";
-      const params = { league: "laliga", season: SEASON, offset };
+      const params = { league: "laliga", season: SEASON };
       if (team) params.team = team;
       if (status) params.status = status;
-      const cacheKey = "matches-" + SEASON + "-" + (team || "all") + "-" + (status || "all") + "-" + offset;
+      const cacheKey = "matches-" + SEASON + "-" + (team || "all") + "-" + (status || "all");
       return api("/soccermatches", params, env, cacheKey);
     }
     return json({ error: "Ruta no encontrada" }, 404);
