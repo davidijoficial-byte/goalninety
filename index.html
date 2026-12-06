@@ -81,8 +81,13 @@ return '<div class="section-head"><h2>Estadísticas de LaLiga</h2><span class="s
 }
 async function showNews(){
 $('#view').innerHTML='<div class="section-head"><h2>Noticias de fútbol</h2><span class="season">Actualidad · España</span></div><div class="empty">Cargando noticias…</div>';
+try{
 const data=await request('/api/news');const items=Array.isArray(data)?data:[];
-$('#view').innerHTML='<div class="section-head"><h2>Noticias de fútbol</h2><span class="season">Actualidad · España</span></div>'+(items.length?'<div class="matches">'+items.map(n=>'<article class="team-profile"><div class="muted">'+esc(n.source||'Fuente externa')+(n.published?' · '+esc(new Date(n.published).toLocaleString('es-ES')):'')+'</div><h2 style="font-size:17px;margin:9px 0"><a href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--white);text-decoration:none">'+esc(n.title)+'</a></h2><a class="muted" href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a></article>').join('')+'</div>':'<div class="empty"><strong>No hay noticias disponibles</strong>La fuente externa no ha devuelto artículos en este momento.</div>')+'<p class="muted">Titulares agregados desde Google News. Cada artículo se abre en su medio original.</p>';
+$('#view').innerHTML='<div class="section-head"><h2>Noticias de fútbol</h2><span class="season">Actualidad · España</span></div>'+(items.length?'<div class="matches">'+items.map(n=>'<article class="team-profile"><div class="muted">'+esc(n.source||'Fuente externa')+(n.published?' · '+esc(new Date(n.published).toLocaleString('es-ES')):'')+'</div><h2 style="font-size:17px;margin:9px 0"><a href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--white);text-decoration:none">'+esc(n.title)+'</a></h2><a class="muted" href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a></article>').join('')+'</div>':'<div class="empty"><strong>No hay noticias disponibles</strong>Las fuentes no han devuelto artículos en este momento.</div>')+'<p class="muted">Titulares de medios deportivos españoles. Cada artículo se abre en su medio original.</p>';
+}catch(error){
+$('#view').innerHTML='<div class="section-head"><h2>Noticias de fútbol</h2><span class="season">Actualidad · España</span></div><div class="empty"><strong>No se han podido consultar las noticias</strong>'+esc(error.message||'Error de conexión')+'<p><button class="btn primary" id="retryNews">Reintentar</button></p></div>';
+$('#retryNews')?.addEventListener('click',showNews);
+}
 }
 async function showTeam(teamId){try{
 const row=standings.find(r=>String(r.team?.team_id)===String(teamId));
