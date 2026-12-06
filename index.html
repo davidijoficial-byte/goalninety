@@ -175,6 +175,88 @@ button,a,select,[role="button"]{scroll-margin:24px}
 .tv-mode .settings{font-size:16px}
 @media(max-width:700px){header{flex-wrap:wrap}.tv-mode header{gap:10px}.tv-mode .tabs{overflow-x:auto}.tv-mode .tab{padding:12px 14px;font-size:14px}}
 
+
+/* Mobile portrait layout — GOALNINETY */
+@media (max-width: 600px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { min-width: 320px; min-height: 100dvh; overflow-x: hidden; }
+  header { min-height: 58px; padding: 10px 14px; gap: 8px; }
+  .brand { gap: 8px; font-size: 15px; letter-spacing: .08em; }
+  .ball { width: 31px; height: 31px; font-size: 12px; }
+  #tvModeToggle { padding: 8px 10px; min-height: 38px; font-size: 11px; }
+  main { width: 100%; margin: 0 auto 24px; padding: 0 10px; }
+  .hero { margin: 14px 4px 17px; }
+  .hero .eyebrow { font-size: 9px; letter-spacing: .14em; }
+  .hero h1 { font-size: clamp(30px, 9vw, 42px); margin: 7px 0; }
+  .hero p { max-width: 290px; margin: 0 auto; font-size: 12px; }
+  .panel { border-radius: 17px; }
+  .tabs { gap: 5px; padding: 8px; scroll-snap-type: x proximity; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  .tab { flex: 0 0 auto; padding: 10px 12px; min-height: 40px; font-size: 12px; scroll-snap-align: start; }
+  .content { min-height: 280px; padding: 13px 11px; }
+  .section-head { align-items: flex-start; gap: 7px; margin: 5px 0 13px; padding-bottom: 10px; }
+  .section-head h2 { font-size: 19px; line-height: 1.2; }
+  .season { max-width: 52%; padding: 5px 8px; font-size: 10px; text-align: center; }
+  .notice, .empty { padding: 12px; border-radius: 12px; font-size: 12px; }
+  .toolbar { gap: 7px; padding: 8px; margin: 11px 0; }
+  .btn { min-height: 42px; padding: 9px 11px; font-size: 12px; }
+  input, select { min-height: 44px; font-size: 16px; }
+  .field { margin: 11px 0; }
+  .match { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 4px; padding: 11px 7px; border-radius: 12px; }
+  .club { min-width: 0; gap: 5px; font-size: 11px; }
+  .club span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .club.away { justify-content: flex-end; }
+  .crest-shell { width: 25px; height: 25px; }
+  .score { font-size: 16px; }
+  .score small, .match-meta, .match-venue { font-size: 9px; }
+  .live-match { padding: 13px 10px; border-radius: 14px; }
+  .live-top { margin-bottom: 13px; }
+  .live-team { gap: 7px; font-size: 11px; }
+  .live-team .crest-shell, .live-team .crest { width: 40px; height: 40px; }
+  .live-score-center { min-width: 70px; }
+  .live-score-number { font-size: clamp(28px, 8vw, 36px); }
+  .live-clock { margin-top: 7px; padding: 5px 9px; font-size: 10px; }
+  .live-league { max-width: 55%; text-align: right; }
+  .team-grid, .player-grid, .news-grid, .stats-board { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .team-card, .player-card { min-height: 64px; padding: 11px; gap: 10px; }
+  .team-card .crest-shell { width: 38px; height: 38px; }
+  .player-photo, .player-photo-wrap { width: 48px; height: 56px; flex-basis: 48px; }
+  .team-profile, .player-profile { padding: 15px 12px; border-radius: 14px; }
+  .team-profile h2, .player-profile h2 { font-size: 20px; }
+  .team-profile .crest-shell { width: 48px; height: 48px; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+  .stat { padding: 10px 6px; }
+  .stat b { font-size: 20px; }
+  .player-meta { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+  .compare-controls { grid-template-columns: minmax(0,1fr); }
+  .compare-controls .btn { grid-column: auto; width: 100%; }
+  .compare-result { grid-template-columns: minmax(0,1fr); }
+  .compare-panel { margin: 13px 0; padding: 12px; }
+  .news-card { min-height: 0; padding: 13px; }
+  .table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  table { min-width: 570px; }
+  th, td { padding: 10px 7px; font-size: 11px; }
+  .settings { padding: 13px 11px; }
+  .settings summary { font-size: 13px; }
+  footer { padding: 17px 10px; font-size: 10px; }
+  .goal-toast { top: max(10px, env(safe-area-inset-top)); right: 10px; width: min(340px, calc(100vw - 20px)); }
+  .boxline { left: 22vw; right: 22vw; }
+  .tv-mode main { width: 100%; }
+}
+@media (max-width: 380px) {
+  main { padding: 0 7px; }
+  .brand { font-size: 13px; }
+  #tvModeToggle { font-size: 10px; padding: 7px 8px; }
+  .content { padding: 11px 8px; }
+  .tabs { padding: 6px; }
+  .tab { padding: 9px 10px; font-size: 11px; }
+  .live-score-center { min-width: 62px; }
+  .live-team .crest-shell, .live-team .crest { width: 35px; height: 35px; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  header { position: relative; }
+  .tabs { position: sticky; top: 0; z-index: 20; background: rgba(7,18,13,.96); backdrop-filter: blur(16px); }
+}
+
 </style>
 </head>
 <body><div class="pitch" aria-hidden="true"></div><div class="boxline top"></div><div class="boxline bottom"></div><div class="glow"></div>
