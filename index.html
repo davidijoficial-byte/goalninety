@@ -604,7 +604,7 @@ async function loadBroadcastInfo(match){
  try{
   const path="/api/broadcast?competition="+encodeURIComponent(broadcastCompetitionSlug(match))+"&home="+encodeURIComponent(home)+"&away="+encodeURIComponent(away)+"&_="+Date.now();
   // La programación se consulta siempre al Worker oficial y sin caché del navegador.
-  const response=await fetch(DEFAULT_API_BASE+path,{cache:"no-store",headers:{"cache-control":"no-cache"}});
+  const response=await fetch(DEFAULT_API_BASE+path,{cache:"no-store"});
   if(!response.ok)throw new Error("Error HTTP "+response.status);
   const data=await response.json();
   const panel=document.getElementById("broadcastPanel");
