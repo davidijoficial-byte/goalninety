@@ -51,5 +51,5 @@ jobs:
         run: |
           response="$(curl --fail --silent --show-error --retry 5 --retry-delay 3 "$WORKER_URL/api/health")"
           echo "$response" | jq -e '.ok == true and .competition == "LaLiga EA SPORTS"'
-          broadcast="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Real%20Madrid&away=Barcelona")"
-          echo "$broadcast" | jq -e '.available | type == "boolean"'
+          broadcast="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Real%20Betis&away=Racing%20de%20Santander")"
+          echo "$broadcast" | jq -e '.confirmed == true and .channel == "DAZN LaLiga" and .platform == "DAZN"'
