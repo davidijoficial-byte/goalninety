@@ -1,0 +1,72 @@
+const API_BASE = "https://api.api-ninjas.com/v1";
+const ALLOWED_ORIGIN = "*";
+const SEASON = "2026";
+
+function json(data, status = 200, extra = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": ALLOWED_ORIGIN,
+      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-headers": "Content-Type",
+      "cache-control": "public, max-age=300",
+      ...extra
+    }
+  });
+}
+
+async function api(path, params, env, cacheKey) {
+  const cache = caches.default;
+  const key = new Request("https://goalninety-cache.invalid/" + cacheKey);
+  const cached = await cache.match(key);
+  if (cached) return cached;
+
+  const url = new URL(API_BASE + path);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, String(v)));
+  const upstream = await fetch(url, {
+    headers: { "X-Api-Key": env.API_NINJAS_KEY }
+  });
+
+  if (!upstream.ok) {
+    const detail = await upstream.text();
+    return json({ error: "El proveedor de datos ha respondido con un error.", provider_status: upstream.status, detail: detail.slice(0, 300) }, upstream.status);
+  }
+
+  const body = await upstream.json();
+  const response = json(body);
+  const cacheCopy = response.clone();
+  await cache.put(key, cacheCopy);
+  return response;
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        headers: {
+          "access-control-allow-origin": ALLOWED_ORIGIN,
+          "access-control-allow-methods": "GET, OPTIONS",
+          "access-control-allow-headers": "Content-Type",
+          "access-control-max-age": "86400"
+        }
+      });
+    }
+    if (request.method !== "GET") return json({ error: "Método no permitido" }, 405);
+    if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
+
+    const url = new URL(request.url);
+    if (url.pathname === "/api/health") return json({ ok: true, competition: "LaLiga EA SPORTS", season: SEASON });
+    if (url.pathname === "/api/standings") {
+      return api("/soccerstandings", { league: "laliga", season: SEASON }, env, "standings-" + SEASON);
+    }
+    if (url.pathname === "/api/clubs") {
+      return api("/soccerclubs", { league: "laliga" }, env, "clubs-laliga");
+    }
+    if (url.pathname === "/api/matches") {
+      const offset = Math.max(0, Math.min(350, Number(url.searchParams.get("offset") || 0)));
+      return api("/soccermatches", { league: "laliga", season: SEASON, limit: 50, offset }, env, "matches-" + SEASON + "-" + offset);
+    }
+    return json({ error: "Ruta no encontrada" }, 404);
+  }
+};
