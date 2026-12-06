@@ -333,7 +333,8 @@ const DEFAULT_API_BASE='https://goalninety-api.davidijoficial.workers.dev';
 let apiBase=localStorage.getItem('gn_worker_url')||DEFAULT_API_BASE;
 let standings=[],matches=[],clubs=[],loading=false;
 const FAVORITES_KEY='gn_favorites_v1';let favorites={teams:{},players:{}};try{const saved=JSON.parse(localStorage.getItem(FAVORITES_KEY)||'{}');favorites={teams:saved.teams||{},players:saved.players||{}}}catch(e){}
-let goalScores=null,goalWatchTimer=null,goalToastTimer=null,goalAudio=null,goalAudioReady=false;\nconst GN_NOTIFICATIONS_KEY="gn_notification_center_v1";let notificationLog=[];try{notificationLog=JSON.parse(localStorage.getItem(GN_NOTIFICATIONS_KEY)||"[]")}catch(e){}
+let goalScores=null,goalWatchTimer=null,goalToastTimer=null,goalAudio=null,goalAudioReady=false;
+const GN_NOTIFICATIONS_KEY="gn_notification_center_v1";let notificationLog=[];try{notificationLog=JSON.parse(localStorage.getItem(GN_NOTIFICATIONS_KEY)||"[]")}catch(e){}
 const GN_COMMENTARY_KEY='gn_live_commentary_v1';let commentaryStore={};try{commentaryStore=JSON.parse(localStorage.getItem(GN_COMMENTARY_KEY)||'{}')}catch(e){}
 const GN_PREMIUM_KEY='gn_premium_preferences_v1';let premiumPreferences={sound:true};try{premiumPreferences={...premiumPreferences,...JSON.parse(localStorage.getItem(GN_PREMIUM_KEY)||'{}')}}catch(e){}
 function savePremiumPreferences(){try{localStorage.setItem(GN_PREMIUM_KEY,JSON.stringify(premiumPreferences))}catch(e){}applyPremiumPreferences()}
