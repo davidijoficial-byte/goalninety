@@ -53,10 +53,12 @@ export default {
       });
     }
     if (request.method !== "GET") return json({ error: "Método no permitido" }, 405);
-    if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
 
     const url = new URL(request.url);
+    // Keep health checks independent from the upstream API secret.
     if (url.pathname === "/api/health") return json({ ok: true, competition: "LaLiga EA SPORTS", season: SEASON });
+    if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
+
     if (url.pathname === "/api/standings") {
       return api("/soccerstandings", { league: "laliga", season: SEASON }, env, "standings-" + SEASON);
     }
