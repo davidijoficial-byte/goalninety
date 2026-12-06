@@ -160,6 +160,22 @@ export default {
       }
       return json({ error: "No se pudo leer ninguna fuente de noticias.", diagnostics }, 502);
     }
+    if (url.pathname === "/api/players") {
+      if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
+      const team = (url.searchParams.get("team") || "").trim();
+      const name = (url.searchParams.get("name") || "").trim();
+      const playerId = (url.searchParams.get("player_id") || "").trim();
+      const position = (url.searchParams.get("position") || "").trim().toUpperCase();
+      if (!team && !name && !playerId) return json({ error: "Indica team, name o player_id." }, 400);
+      if (position && !["G", "D", "M", "F"].includes(position)) return json({ error: "Posición no válida. Usa G, D, M o F." }, 400);
+      const params = { league: "laliga" };
+      if (team) params.team = team;
+      if (name) params.name = name;
+      if (playerId) params.player_id = playerId;
+      if (position) params.position = position;
+      const key = "players-laliga-" + [team, name.toLowerCase(), playerId, position].join("-");
+      return api("/soccerplayers", params, env, key);
+    }
     if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
 
     if (url.pathname === "/api/standings") {
