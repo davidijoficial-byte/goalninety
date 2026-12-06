@@ -436,6 +436,16 @@ body[data-gn-density="compact"] .content{padding:14px}
   .tab, .btn, button { touch-action:manipulation; }
 }
 
+
+.broadcast-panel{margin:18px 0;padding:17px;border:1px solid #a6ff5540;border-radius:16px;background:radial-gradient(ellipse at 10% 0%,#a6ff5512,transparent 65%),linear-gradient(145deg,#14251a,#0b1510);box-shadow:0 10px 28px #0003}
+.broadcast-head{display:flex;align-items:center;gap:9px;color:#baff83;font-size:11px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
+.broadcast-main{display:flex;align-items:center;gap:12px;margin-top:12px}
+.broadcast-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:13px;background:#a6ff5518;border:1px solid #a6ff5540;font-size:21px}
+.broadcast-main strong{display:block;font-size:16px}
+.broadcast-main small{display:block;color:var(--muted);margin-top:3px}
+.broadcast-note{font-size:11px;color:#aab9ae;margin:12px 0 0}
+.broadcast-source{display:inline-block;margin-top:9px;color:#baff83;font-size:11px;text-decoration:none}
+.broadcast-source:hover{text-decoration:underline}
 </style>
 <!-- GOALNINETY pages deployment retry 2026-12-06 -->
 </head>
@@ -578,6 +588,32 @@ function renderMatchStats(data){const rows=Array.isArray(data?.stats)?data.stats
 async function loadMatchStats(match){const host=$('#matchStats');if(!host)return;if(!match?.id||match.status!=='in_progress'){host.innerHTML='<div class="notice">Las estadísticas detalladas se muestran cuando el proveedor las publica para un partido en directo.</div>';return}host.innerHTML='<p class="muted">Consultando estadísticas oficiales del encuentro…</p>';try{const comp=String(match.competition||'LaLiga').toLowerCase();const slug=comp.includes('premier')?'premier':comp.includes('bundes')?'bundesliga':comp.includes('serie')?'seriea':comp.includes('ligue')?'ligue1':comp.includes('champions')?'champions':'laliga';const data=await request('/api/match-stats?id='+encodeURIComponent(match.id)+'&competition='+slug);host.innerHTML=renderMatchStats(data)}catch(e){host.innerHTML='<div class="notice">No se han podido cargar las estadísticas: '+esc(e.message)+'</div>'}}
 function renderPitch(match){return '<section class="live-pitch-wrap"><div class="section-head"><h2>Seguimiento del partido</h2><span class="season">En directo</span></div><div class="live-pitch"><i class="pitch-box top"></i><i class="pitch-box bottom"></i><div class="pitch-side-label">'+esc(match.home_team?.name||"Local")+' · '+Number(match.home_score||0)+'</div><div class="pitch-side-label" style="margin-top:auto">'+esc(match.away_team?.name||"Visitante")+' · '+Number(match.away_score||0)+'</div></div><p class="muted" style="margin:10px 0 0">Vista del terreno de juego y marcador. Los acontecimientos se muestran en el relato del partido cuando están disponibles.</p></section>'}
 let detailReturnView='inicio',detailMatch=null;
+
+function broadcastCompetitionSlug(match){
+ const name=String(match?.competition||match?.competition_name||"").toLowerCase();
+ return name.includes("premier")?"premier":name.includes("bundes")?"bundesliga":name.includes("serie")?"seriea":name.includes("ligue")?"ligue1":name.includes("champions")?"champions":"laliga";
+}
+function renderBroadcastLoading(){
+ return '<section class="broadcast-panel" id="broadcastPanel"><div class="broadcast-head">📺 Dónde ver el partido</div><div class="broadcast-main"><span class="broadcast-icon">⌛</span><span><strong>Consultando la programación…</strong><small>Buscando el canal o plataforma en España</small></span></div></section>';
+}
+async function loadBroadcastInfo(match){
+ const host=document.getElementById("broadcastPanel");
+ if(!host)return;
+ const home=match?.home_team?.name||"";
+ const away=match?.away_team?.name||"";
+ try{
+  const path="/api/broadcast?competition="+encodeURIComponent(broadcastCompetitionSlug(match))+"&home="+encodeURIComponent(home)+"&away="+encodeURIComponent(away);
+  const data=await request(path);
+  const panel=document.getElementById("broadcastPanel");
+  if(!panel)return;
+  const title=data.confirmed?(data.channel||data.platform):(data.available?(data.platform||data.channel):"Sin emisión confirmada");
+  const sub=data.confirmed?"Canal confirmado para este encuentro":data.available?"Plataforma con derechos; señal concreta pendiente de confirmar":"No hay un canal confirmado para este partido";
+  panel.innerHTML='<div class="broadcast-head">📺 Dónde ver el partido</div><div class="broadcast-main"><span class="broadcast-icon">📡</span><span><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small></span></div><p class="broadcast-note">'+esc(data.note||"")+'</p>'+(data.source_url?'<a class="broadcast-source" href="'+esc(data.source_url)+'" target="_blank" rel="noopener noreferrer">Fuente: '+esc(data.source||"Programación oficial")+' ↗</a>':'');
+ }catch(e){
+  const panel=document.getElementById("broadcastPanel");
+  if(panel)panel.innerHTML='<div class="broadcast-head">📺 Dónde ver el partido</div><p class="broadcast-note">No se ha podido consultar la programación en este momento.</p>';
+ }
+}
 function showMatchDetails(match,keepReturn=true){
  if(keepReturn)detailReturnView=currentView;
  detailMatch=match;currentView='detalle-partido';
@@ -587,8 +623,8 @@ function showMatchDetails(match,keepReturn=true){
  const state=live?'EN DIRECTO'+(match.clock?' · '+esc(match.clock):''):({final:'FINALIZADO',scheduled:'PROGRAMADO',postponed:'APLAZADO',canceled:'CANCELADO',suspended:'SUSPENDIDO',delayed:'RETRASADO'}[match.status]||'ESTADO NO DISPONIBLE');
  const favButton=(team)=>{const id=team.team_id==null?'':String(team.team_id);const name=team.name||'Equipo';const saved=id&&favorites.teams[id];return '<button class="btn '+(saved?'':'primary')+'" data-match-fav="'+esc(id)+'" data-match-name="'+esc(name)+'">'+(saved?'★ En favoritos':'☆ Añadir a Mi fútbol')+'</button>'};
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===detailReturnView));
- $('#view').innerHTML='<button class="btn back" id="backMatch">← Volver</button><div class="section-head"><h2>Centro del partido</h2><span class="season">'+esc(match.competition||'LaLiga')+'</span></div><section class="match-detail"><div class="match-detail-state">'+(live?'<i class="live-pulse"></i> ':'')+state+'</div><div class="match-detail-score"><div class="match-detail-team">'+teamCrest(home.name||'Local','large')+'<strong>'+esc(home.name||'Local')+'</strong>'+favButton(home)+'</div><div class="match-detail-middle"><b>'+score+'</b><small>'+esc(dateText(match))+'</small></div><div class="match-detail-team">'+teamCrest(away.name||'Visitante','large')+'<strong>'+esc(away.name||'Visitante')+'</strong>'+favButton(away)+'</div></div><div class="match-detail-info">'+(match.venue?.name?'<div><small>ESTADIO</small><strong>'+esc(match.venue.name)+'</strong></div>':'')+(match.round?'<div><small>JORNADA</small><strong>'+esc(match.round)+'</strong></div>':'')+'<div><small>ESTADO</small><strong>'+state+'</strong></div></div></section><div class="toolbar"><button class="btn primary" id="refreshMatchCenter">↻ Actualizar marcador</button><span class="muted" id="matchRefreshStatus">Datos confirmados del proveedor · sin estadísticas inventadas</span></div>'+renderPitch(match)+renderCommentary(match)+'<section class="match-stats-panel"><div class="section-head"><h2>Estadísticas del partido</h2><span class="season">Datos del proveedor</span></div><div id="matchStats"><p class="muted">Preparando estadísticas…</p></div></section><div class="notice">El relato recoge los goles detectados mientras GOALNINETY está abierto. La fuente actual no proporciona un feed completo de tarjetas, cambios u ocasiones, por lo que no se inventan.</div><div class="toolbar"><button class="btn" id="backMatchBottom">Volver a '+esc(detailReturnView==='mi-futbol'?'Mi fútbol':detailReturnView)+'</button></div>';
- $('#backMatch').onclick=()=>showView(detailReturnView);$('#backMatchBottom').onclick=()=>showView(detailReturnView);const refreshCenter=$('#refreshMatchCenter');if(refreshCenter)refreshCenter.onclick=()=>refreshMatchCenter();loadMatchStats(match);startMatchCenterPolling(match);
+ $('#view').innerHTML='<button class="btn back" id="backMatch">← Volver</button><div class="section-head"><h2>Centro del partido</h2><span class="season">'+esc(match.competition||'LaLiga')+'</span></div><section class="match-detail"><div class="match-detail-state">'+(live?'<i class="live-pulse"></i> ':'')+state+'</div><div class="match-detail-score"><div class="match-detail-team">'+teamCrest(home.name||'Local','large')+'<strong>'+esc(home.name||'Local')+'</strong>'+favButton(home)+'</div><div class="match-detail-middle"><b>'+score+'</b><small>'+esc(dateText(match))+'</small></div><div class="match-detail-team">'+teamCrest(away.name||'Visitante','large')+'<strong>'+esc(away.name||'Visitante')+'</strong>'+favButton(away)+'</div></div><div class="match-detail-info">'+(match.venue?.name?'<div><small>ESTADIO</small><strong>'+esc(match.venue.name)+'</strong></div>':'')+(match.round?'<div><small>JORNADA</small><strong>'+esc(match.round)+'</strong></div>':'')+'<div><small>ESTADO</small><strong>'+state+'</strong></div></div></section><section class="broadcast-panel" id="broadcastPanel"><div class="broadcast-head">📺 Dónde ver el partido</div><div class="broadcast-main"><span class="broadcast-icon">⌛</span><span><strong>Consultando la programación…</strong><small>Buscando el canal o plataforma en España</small></span></div></section><div class="toolbar"><button class="btn primary" id="refreshMatchCenter">↻ Actualizar marcador</button><span class="muted" id="matchRefreshStatus">Datos confirmados del proveedor · sin estadísticas inventadas</span></div>'+renderPitch(match)+renderCommentary(match)+'<section class="match-stats-panel"><div class="section-head"><h2>Estadísticas del partido</h2><span class="season">Datos del proveedor</span></div><div id="matchStats"><p class="muted">Preparando estadísticas…</p></div></section><div class="notice">El relato recoge los goles detectados mientras GOALNINETY está abierto. La fuente actual no proporciona un feed completo de tarjetas, cambios u ocasiones, por lo que no se inventan.</div><div class="toolbar"><button class="btn" id="backMatchBottom">Volver a '+esc(detailReturnView==='mi-futbol'?'Mi fútbol':detailReturnView)+'</button></div>';
+ $('#backMatch').onclick=()=>showView(detailReturnView);$('#backMatchBottom').onclick=()=>showView(detailReturnView);const refreshCenter=$('#refreshMatchCenter');if(refreshCenter)refreshCenter.onclick=()=>refreshMatchCenter();loadMatchStats(match);loadBroadcastInfo(match);startMatchCenterPolling(match);
  document.querySelectorAll('[data-match-fav]').forEach(button=>button.onclick=()=>{const id=button.dataset.matchFav,name=button.dataset.matchName;if(!id)return;const group=favorites.teams;if(group[id])delete group[id];else group[id]={team_id:id,name};saveFavorites();showMatchDetails(detailMatch,false)});
 }
 function bindMatchCards(){
