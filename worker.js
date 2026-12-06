@@ -66,7 +66,7 @@ export default {
         "https://news.google.com/rss/search?q=" + encodeURIComponent("LaLiga fútbol España") + "&hl=es&gl=ES&ceid=ES:es"
       ];
       const decode = value => value
-        .replace(/<!\\[CDATA\\[|\\]\\]>/g, "")
+        .replace(/<!\[CDATA\[|\]\]>/g, "")
         .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
         .replace(/&#39;/g, "'").replace(/&apos;/g, "'")
         .replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
@@ -80,12 +80,12 @@ export default {
           });
           if (!upstream.ok) continue;
           const xml = await upstream.text();
-          if (!/<item[\\s>]/i.test(xml)) continue;
-          const items = [...xml.matchAll(/<item(?:\\s[^>]*)?>([\\s\\S]*?)<\\/item>/gi)]
+          if (!/<item[\s>]/i.test(xml)) continue;
+          const items = [...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)]
             .slice(0, 15)
             .map(match => {
               const field = name => {
-                const pattern = new RegExp("<(?:[\\\\w.-]+:)?" + name + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</(?:[\\\\w.-]+:)?" + name + ">", "i");
+                const pattern = new RegExp("<(?:[\\w.-]+:)?" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?" + name + ">", "i");
                 const found = match[1].match(pattern);
                 return found ? decode(found[1]) : "";
               };
@@ -102,7 +102,7 @@ export default {
                 source: field("source") || field("Source")
               };
             })
-            .filter(item => item.title && item.url && /^https?:\\/\\//i.test(item.url));
+            .filter(item => item.title && item.url && /^https?:\/\//i.test(item.url));
           if (!items.length) continue;
           const response = json(items, 200, { "cache-control": "public, max-age=900" });
           await cache.put(cacheKey, response.clone());
