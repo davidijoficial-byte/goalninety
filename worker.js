@@ -114,7 +114,7 @@ export default {
       const homeKey = normalizeTeam(home);
       const awayKey = normalizeTeam(away);
       // Emisión contrastada para el Real Betis-Racing de Santander de la jornada 16.
-      if (slug === "laliga" && homeKey.includes("real betis") && /racing/.test(awayKey)) {
+      if (slug === "laliga" && /betis/.test(homeKey + " " + awayKey) && /racing/.test(homeKey + " " + awayKey)) {
         result.available = true;
         result.confirmed = true;
         result.channel = "DAZN LaLiga";
