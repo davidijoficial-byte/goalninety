@@ -8,9 +8,14 @@
 <style>
 :root{color-scheme:dark;--bg:#07130e;--glass:rgba(8,20,15,.78);--line:rgba(255,255,255,.13);--muted:#a9b8ae;--green:#a6ff55;--white:#f4f8f4}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-.pitch{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 30%,rgba(55,125,66,.42),transparent 58%),linear-gradient(135deg,#102c1c,#06110c 70%);overflow:hidden}
-.pitch:before{content:"";position:absolute;inset:4vh 5vw;border:2px solid rgba(255,255,255,.13);border-radius:3px;background:linear-gradient(90deg,transparent 49.8%,rgba(255,255,255,.12) 50%,transparent 50.2%)}
-.pitch:after{content:"";position:absolute;width:35vw;aspect-ratio:1;border:2px solid rgba(255,255,255,.12);border-radius:50%;left:32.5vw;top:calc(50% - 17.5vw)}
+.pitch{position:fixed;inset:0;z-index:-2;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(8,48,20,.16) 0 7%,rgba(130,190,92,.10) 7% 14%),radial-gradient(ellipse at 50% 38%,rgba(90,155,66,.32),transparent 66%),linear-gradient(135deg,#245b2d,#0b3219 55%,#061b10)}
+.pitch:before{content:"";position:absolute;inset:3vh 3vw;border:2px solid rgba(242,255,240,.42);border-radius:2px;background:linear-gradient(90deg,transparent 49.8%,rgba(255,255,255,.38) 49.9%,rgba(255,255,255,.38) 50.1%,transparent 50.2%),linear-gradient(0deg,transparent 19.8%,rgba(255,255,255,.34) 19.9%,rgba(255,255,255,.34) 20.1%,transparent 20.2%,transparent 79.8%,rgba(255,255,255,.34) 79.9%,rgba(255,255,255,.34) 80.1%,transparent 80.2%);box-shadow:inset 0 0 70px rgba(0,0,0,.18),0 0 35px rgba(0,0,0,.12)}
+.pitch:after{content:"";position:absolute;width:min(34vw,42vh);aspect-ratio:1;border:2px solid rgba(255,255,255,.38);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(255,255,255,.04)}
+.field-box{position:fixed;z-index:-2;left:calc(3vw + 13%);right:calc(3vw + 13%);height:12vh;border:2px solid rgba(255,255,255,.34);pointer-events:none}
+.field-box.top{top:3vh;border-top:0}.field-box.bottom{bottom:3vh;border-bottom:0}
+.field-box:after{content:"";position:absolute;left:50%;width:18%;height:2px;transform:translateX(-50%);background:rgba(255,255,255,.34)}
+.field-box.top:after{bottom:-2px}.field-box.bottom:after{top:-2px}
+@media(max-width:600px){.pitch:before{inset:2vh 2vw}.field-box{left:18vw;right:18vw;height:10vh}.field-box.top{top:2vh}.field-box.bottom{bottom:2vh}}
 .glow{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.24),rgba(0,0,0,.7))}
 header{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,5vw,64px);gap:20px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.11em;font-size:19px}.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#07130e;font-size:18px;box-shadow:0 0 25px #a6ff5570}
@@ -37,7 +42,7 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 </style>
 </head>
 <body>
-<div class="pitch"></div><div class="glow"></div>
+<div class="pitch" aria-hidden="true"></div><div class="field-box top" aria-hidden="true"></div><div class="field-box bottom" aria-hidden="true"></div><div class="glow"></div>
 <header><div class="brand"><span class="ball">90</span><span>GOALNINETY</span></div><div class="tag">El fútbol, al minuto</div></header>
 <main>
 <section class="hero"><div class="eyebrow">LaLiga EA SPORTS · Primera División</div><h1>Vive cada minuto.</h1><p>Todo lo que pasa en LaLiga, en un solo lugar.</p></section>
