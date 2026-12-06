@@ -89,31 +89,55 @@ public class GoalMonitorService extends Service {
             : new Notification.Builder(this);
         return builder.setSmallIcon(R.drawable.ic_ball)
             .setContentTitle("GOALNINETY activo")
-            .setContentText("Vigilando los goles de Primera División")
+.setContentText("Vigilando goles de seis competiciones")
             .setOngoing(true)
             .setContentIntent(pending)
             .build();
     }
 
     private void checkScores() {
-        HttpURLConnection connection = null;
-        try {
-            connection = (HttpURLConnection) new URL(API).openConnection();
-            connection.setRequestMethod("GET");
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(10000);
-            connection.setRequestProperty("Accept", "application/json");
-            try (InputStream stream = connection.getInputStream();
-                 BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"))) {
-                StringBuilder body = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) body.append(line);
-                processScores(new JSONArray(body.toString()));
+        // Poll every competition exposed by the live endpoint. Process the snapshot only
+        // when all requests succeed, so a temporary provider error cannot erase baselines.
+        final String[] competitions = {
+            "laliga", "premier", "bundesliga", "seriea", "ligue1", "champions"
+        };
+        JSONArray combined = new JSONArray();
+        boolean complete = true;
+        for (String competition : competitions) {
+            HttpURLConnection connection = null;
+            try {
+                URL endpoint = new URL(API + "?competition=" + competition);
+                connection = (HttpURLConnection) endpoint.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setRequestProperty("Accept", "application/json");
+                try (InputStream stream = connection.getInputStream();
+                     BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"))) {
+                    StringBuilder body = new StringBuilder();
+                    String line;
+                    while ((line = reader.readLine()) != null) body.append(line);
+                    JSONArray rows = new JSONArray(body.toString());
+                    for (int i = 0; i < rows.length(); i++) {
+                        JSONObject match = rows.optJSONObject(i);
+                        if (match == null) continue;
+                        String id = match.optString("id", "");
+                        match.put("id", competition + "_" + id);
+                        combined.put(match);
+                    }
+                }
+            } catch (Exception ignored) {
+                complete = false;
+            } finally {
+                if (connection != null) connection.disconnect();
             }
-        } catch (Exception ignored) {
-            // A temporary network error is retried on the next scheduled check.
-        } finally {
-            if (connection != null) connection.disconnect();
+        }
+        if (complete) {
+            try {
+                processScores(combined);
+            } catch (Exception ignored) {
+                // Retry the full snapshot on the next scheduled check.
+            }
         }
     }
 
