@@ -292,6 +292,7 @@ export default {
       const cacheKey = "matches-" + SEASON + "-" + (team || "all") + "-" + (status || "all");
       return api("/soccermatches", params, env, cacheKey);
     }
-    return json({ error: "Ruta no encontrada" }, 404);
+    if (url.pathname.startsWith("/api/")) return json({ error: "Ruta no encontrada" }, 404);
+    return env.ASSETS.fetch(request);
   }
 };
