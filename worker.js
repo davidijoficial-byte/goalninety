@@ -56,6 +56,31 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return json({ ok: true, competition: "LaLiga EA SPORTS", season: SEASON });
+    if (url.pathname === "/api/news") {
+      const cache = caches.default;
+      const cacheKey = new Request("https://goalninety-cache.invalid/news-laliga-es");
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+      try {
+        const feedUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent("LaLiga fútbol España") + "&hl=es&gl=ES&ceid=ES:es";
+        const upstream = await fetch(feedUrl, { headers: { "user-agent": "GOALNINETY/1.0 news-reader" } });
+        if (!upstream.ok) return json({ error: "No se han podido consultar las noticias." }, 502);
+        const xml = await upstream.text();
+        const decode = value => value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+        const items = [...xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/g)].slice(0, 15).map(match => {
+          const field = name => {
+            const found = match[1].match(new RegExp("<" + name + ">([\\\\s\\\\S]*?)<\\/" + name + ">"));
+            return found ? decode(found[1].replace(/<!\\[CDATA\\[|\\]\\]>/g, "").trim()) : "";
+          };
+          return { title: field("title"), url: field("link"), published: field("pubDate"), source: field("source") };
+        }).filter(item => item.title && item.url);
+        const response = json(items, 200, { "cache-control": "public, max-age=900" });
+        await cache.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "Error consultando las noticias externas." }, 502);
+      }
+    }
     if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
 
     if (url.pathname === "/api/standings") {
