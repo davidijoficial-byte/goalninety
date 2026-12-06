@@ -374,7 +374,7 @@ async function checkLiveGoals(initial=false){
   const rows=batches.flat(),next={};
   rows.forEach(m=>{
    const id=String(m._competition+'_'+(m.id||((m.home_team?.name||'')+'_'+(m.away_team?.name||'')+'_'+(m.date||''))));
-   const current={home:Number(m.home_score||0),away:Number(m.away_score||0),homeName:m.home_team?.name||'Local',awayName:m.away_team?.name||'Visitante',status:m.status||'',clock:String(m.clock||''),eventKeys:[]};next[id]=current;
+   const current={home:Number(m.home_score||0),away:Number(m.away_score||0),homeName:m.home_team?.name||'Local',awayName:m.away_team?.name||'Visitante',status:m.status||'',clock:String(m.clock||''),eventKeys:[]};const liveEvents=Array.isArray(m.events)?m.events:Array.isArray(m.timeline)?m.timeline:[];current.eventKeys=liveEvents.map(ev=>String(ev.id||JSON.stringify(ev)));next[id]=current;
    const old=goalScores&&goalScores[id];
    if(old&&!initial){
     const scored=[];if(current.home>old.home)scored.push(current.homeName);if(current.away>old.away)scored.push(current.awayName);
