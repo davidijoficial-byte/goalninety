@@ -75,6 +75,7 @@ export default {
           const home = competitors.find(team => team.homeAway === "home") || competitors[0] || {};
           const away = competitors.find(team => team.homeAway === "away") || competitors[1] || {};
           return {
+            id: event.id || competition.id || "",
             status: status.type && status.type.state === "in" ? "in_progress" : (status.type && status.type.state) || "scheduled",
             clock: status.displayClock || status.type && (status.type.shortDetail || status.type.detail) || "",
             home_score: home.score == null ? null : Number(home.score),
