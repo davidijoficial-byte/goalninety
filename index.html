@@ -1,78 +1,76 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07130e">
 <title>GOALNINETY — El fútbol, al minuto</title>
 <style>
-:root{color-scheme:dark;--bg:#07130e;--glass:rgba(8,20,15,.78);--line:rgba(255,255,255,.13);--muted:#a9b8ae;--green:#a6ff55;--white:#f4f8f4}
+:root{color-scheme:dark;--bg:#07130e;--glass:rgba(7,18,13,.82);--line:rgba(255,255,255,.14);--muted:#a9b8ae;--green:#a6ff55;--white:#f4f8f4;--red:#ff6262}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
 .pitch{position:fixed;inset:0;z-index:-2;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(8,48,20,.16) 0 7%,rgba(130,190,92,.10) 7% 14%),radial-gradient(ellipse at 50% 38%,rgba(90,155,66,.32),transparent 66%),linear-gradient(135deg,#245b2d,#0b3219 55%,#061b10)}
-.pitch:before{content:"";position:absolute;inset:3vh 3vw;border:2px solid rgba(242,255,240,.42);border-radius:2px;background:linear-gradient(90deg,transparent 49.8%,rgba(255,255,255,.38) 49.9%,rgba(255,255,255,.38) 50.1%,transparent 50.2%),linear-gradient(0deg,transparent 19.8%,rgba(255,255,255,.34) 19.9%,rgba(255,255,255,.34) 20.1%,transparent 20.2%,transparent 79.8%,rgba(255,255,255,.34) 79.9%,rgba(255,255,255,.34) 80.1%,transparent 80.2%);box-shadow:inset 0 0 70px rgba(0,0,0,.18),0 0 35px rgba(0,0,0,.12)}
-.pitch:after{content:"";position:absolute;width:min(34vw,42vh);aspect-ratio:1;border:2px solid rgba(255,255,255,.38);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(255,255,255,.04)}
-.field-box{position:fixed;z-index:-2;left:calc(3vw + 13%);right:calc(3vw + 13%);height:12vh;border:2px solid rgba(255,255,255,.34);pointer-events:none}
-.field-box.top{top:3vh;border-top:0}.field-box.bottom{bottom:3vh;border-bottom:0}
-.field-box:after{content:"";position:absolute;left:50%;width:18%;height:2px;transform:translateX(-50%);background:rgba(255,255,255,.34)}
-.field-box.top:after{bottom:-2px}.field-box.bottom:after{top:-2px}
-@media(max-width:600px){.pitch:before{inset:2vh 2vw}.field-box{left:18vw;right:18vw;height:10vh}.field-box.top{top:2vh}.field-box.bottom{bottom:2vh}}
-.glow{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.24),rgba(0,0,0,.7))}
-header{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,5vw,64px);gap:20px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.11em;font-size:19px}.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#07130e;font-size:18px;box-shadow:0 0 25px #a6ff5570}
-.tag{color:var(--muted);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-main{width:min(1120px,92vw);margin:3vh auto 60px}
-.hero{text-align:center;margin:38px 0 28px}.eyebrow{color:var(--green);font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:800}
-h1{font-size:clamp(34px,6vw,66px);line-height:1.02;letter-spacing:-.055em;margin:12px 0}.hero p{color:#c3d0c7;margin:0}
-.panel{background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:24px;box-shadow:0 25px 80px #0008,inset 0 1px #ffffff18;overflow:hidden}
-.tabs{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line);overflow:auto}
-.tab{border:0;background:transparent;color:var(--muted);padding:12px 17px;border-radius:13px;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
-.tab.active{background:#a6ff5520;color:var(--green);box-shadow:inset 0 0 0 1px #a6ff5540}
-.content{padding:clamp(18px,4vw,34px);min-height:330px}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-h2{font-size:21px;margin:0;letter-spacing:-.03em}.season{color:var(--muted);font-size:12px}
-.notice{border:1px solid #a6ff5540;background:#a6ff550d;color:#d9e8dc;padding:14px 16px;border-radius:14px;margin:18px 0}
-.notice strong{color:var(--green)}
-.empty{padding:45px 18px;text-align:center;border:1px dashed #ffffff2a;border-radius:18px;color:var(--muted)}
-.empty .symbol{font-size:32px;margin-bottom:12px}.empty strong{display:block;color:var(--white);font-size:17px;margin-bottom:6px}
-.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #ffffff12;font-size:13px}th{color:var(--muted);font-weight:600}.team{font-weight:750}.muted{color:var(--muted)}
-footer{text-align:center;color:#8fa197;font-size:12px;padding:25px}
-@media(min-width:850px){main{margin-top:5vh}.hero{margin:55px 0 36px}.content{min-height:420px}}
-@media(prefers-reduced-motion:no-preference){.panel{animation:rise .65s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
-button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.pitch:before{content:"";position:absolute;inset:3vh 3vw;border:2px solid rgba(242,255,240,.42);background:linear-gradient(90deg,transparent 49.8%,rgba(255,255,255,.38) 49.9%,rgba(255,255,255,.38) 50.1%,transparent 50.2%),linear-gradient(0deg,transparent 19.8%,rgba(255,255,255,.34) 19.9%,rgba(255,255,255,.34) 20.1%,transparent 20.2%,transparent 79.8%,rgba(255,255,255,.34) 79.9%,rgba(255,255,255,.34) 80.1%,transparent 80.2%)}
+.pitch:after{content:"";position:absolute;width:min(34vw,42vh);aspect-ratio:1;border:2px solid rgba(255,255,255,.38);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.boxline{position:fixed;z-index:-2;left:16vw;right:16vw;height:12vh;border:2px solid #ffffff55;pointer-events:none}.boxline.top{top:3vh;border-top:0}.boxline.bottom{bottom:3vh;border-bottom:0}
+.glow{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#0004,#000b)}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,5vw,60px);gap:14px}.brand{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:.11em;font-size:19px}.ball{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#07130e;font-size:14px;box-shadow:0 0 25px #a6ff5570}.tag{color:var(--muted);font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+main{width:min(1120px,94vw);margin:2vh auto 55px}.hero{text-align:center;margin:26px 0}.eyebrow{color:var(--green);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:850}h1{font-size:clamp(34px,6vw,64px);line-height:1.02;letter-spacing:-.055em;margin:10px 0}.hero p{color:#c3d0c7;margin:0}
+.panel{background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:23px;box-shadow:0 25px 80px #0008,inset 0 1px #ffffff18;overflow:hidden}
+.tabs{display:flex;gap:5px;padding:11px;border-bottom:1px solid var(--line);overflow:auto}.tab{border:0;background:transparent;color:var(--muted);padding:11px 15px;border-radius:12px;font:inherit;font-weight:750;white-space:nowrap;cursor:pointer}.tab.active{background:#a6ff5520;color:var(--green);box-shadow:inset 0 0 0 1px #a6ff5540}
+.content{padding:clamp(16px,4vw,32px);min-height:350px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px;flex-wrap:wrap}h2{font-size:21px;margin:0;letter-spacing:-.03em}.season,.muted{color:var(--muted);font-size:12px}
+.notice{border:1px solid #a6ff5540;background:#a6ff550d;color:#d9e8dc;padding:13px 15px;border-radius:14px;margin:15px 0}.notice strong{color:var(--green)}.error{border-color:#ff626266;background:#ff626210}.error strong{color:#ff8585}
+.empty{padding:35px 18px;text-align:center;border:1px dashed #ffffff2a;border-radius:17px;color:var(--muted)}.empty .symbol{font-size:30px;margin-bottom:10px}.empty strong{display:block;color:var(--white);font-size:16px;margin-bottom:6px}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:15px 0}.btn{border:1px solid #ffffff2b;background:#ffffff0d;color:white;border-radius:11px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.btn.primary{background:var(--green);color:#07130e;border-color:var(--green)}.btn:disabled{opacity:.45;cursor:default}
+input{width:100%;background:#07130eaa;border:1px solid #ffffff30;color:white;padding:13px;border-radius:11px;font:inherit;min-width:0}.field{display:grid;gap:7px;margin:13px 0}.field label{color:var(--muted);font-size:12px}
+.table-wrap{overflow:auto;border:1px solid #ffffff15;border-radius:14px}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:center;padding:11px 9px;border-bottom:1px solid #ffffff12;font-size:13px}th{color:var(--muted);font-weight:650}td:nth-child(2),th:nth-child(2){text-align:left}.team{font-weight:780}.rank{color:var(--muted);width:30px}.points{color:var(--green);font-weight:900}
+.matches{display:grid;gap:10px}.match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:15px;border:1px solid #ffffff19;background:#ffffff08;border-radius:15px}.club{display:flex;align-items:center;gap:9px;font-weight:750;min-width:0}.club.away{justify-content:flex-end;text-align:right}.club span:last-child{overflow-wrap:anywhere}.crest{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff17;border:1px solid #ffffff25;font-size:10px;color:var(--green);flex:none}.score{text-align:center;font-weight:900;font-size:19px;white-space:nowrap}.score small{display:block;font-size:10px;color:var(--muted);font-weight:600}.match-meta{text-align:center;color:var(--muted);font-size:11px;margin-top:3px}
+.settings{border-top:1px solid var(--line);padding:16px clamp(16px,4vw,32px);background:#0002}.settings summary{cursor:pointer;font-weight:750;color:#dce8df}.settings p{color:var(--muted);font-size:12px}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#929c95}.dot.ok{background:var(--green);box-shadow:0 0 10px var(--green)}
+footer{text-align:center;color:#8fa197;font-size:11px;padding:22px}
+@media(max-width:600px){header{padding:15px}.tag{display:none}.hero{margin:20px 0}.match{gap:5px;padding:12px 8px}.club{font-size:12px;gap:5px}.crest{width:25px;height:25px}.score{font-size:17px}.boxline{left:18vw;right:18vw}}
+@media(min-width:850px){main{margin-top:4vh}.hero{margin:42px 0}}
 </style>
 </head>
-<body>
-<div class="pitch" aria-hidden="true"></div><div class="field-box top" aria-hidden="true"></div><div class="field-box bottom" aria-hidden="true"></div><div class="glow"></div>
+<body><div class="pitch" aria-hidden="true"></div><div class="boxline top"></div><div class="boxline bottom"></div><div class="glow"></div>
 <header><div class="brand"><span class="ball">90</span><span>GOALNINETY</span></div><div class="tag">El fútbol, al minuto</div></header>
-<main>
-<section class="hero"><div class="eyebrow">LaLiga EA SPORTS · Primera División</div><h1>Vive cada minuto.</h1><p>Todo lo que pasa en LaLiga, en un solo lugar.</p></section>
+<main><section class="hero"><div class="eyebrow">LaLiga EA SPORTS · Primera División</div><h1>Vive cada minuto.</h1><p>Todo lo que pasa en LaLiga, en un solo lugar.</p></section>
 <section class="panel" aria-label="Panel de LaLiga">
-<nav class="tabs" role="tablist" aria-label="Secciones">
-<button class="tab active" role="tab" aria-selected="true" data-view="inicio">Resumen</button>
-<button class="tab" role="tab" aria-selected="false" data-view="clasificacion">Clasificación</button>
-<button class="tab" role="tab" aria-selected="false" data-view="directo">En directo</button>
-<button class="tab" role="tab" aria-selected="false" data-view="calendario">Calendario</button>
-<button class="tab" role="tab" aria-selected="false" data-view="favoritos">Favoritos</button>
+<nav class="tabs" role="tablist">
+<button class="tab active" data-view="inicio">Resumen</button><button class="tab" data-view="clasificacion">Clasificación</button><button class="tab" data-view="resultados">Resultados</button><button class="tab" data-view="calendario">Calendario</button><button class="tab" data-view="directo">En directo</button>
 </nav>
-<div class="content" id="view" role="tabpanel" aria-live="polite">
-<div class="section-head"><h2>Tu casa del fútbol</h2><span class="season">Temporada 2026/27</span></div>
-<div class="notice"><strong>GOALNINETY está en preparación.</strong> Esta primera versión contiene la interfaz. Estamos preparando la conexión de datos para ofrecer clasificación, resultados y minutos de partido verificados.</div>
-<div class="empty"><div class="symbol">⚽</div><strong>LaLiga, sin perderte nada</strong>En las próximas versiones tendrás marcadores, jornadas, estadísticas y avisos de tus equipos favoritos.</div>
-</div>
-</section>
-</main>
-<footer>GOALNINETY · Proyecto independiente · Datos deportivos pendientes de conexión</footer>
+<div class="content" id="view" aria-live="polite"><div class="section-head"><h2>Tu casa del fútbol</h2><span class="season">Temporada 2026/27</span></div>
+<div class="notice"><strong>GOALNINETY está listo para conectar los datos.</strong> La web ya tiene preparadas las secciones de clasificación, resultados y calendario. Falta configurar el servidor seguro y la clave del proveedor.</div>
+<div class="empty"><div class="symbol">⚽</div><strong>LaLiga, sin perderte nada</strong>Conecta el servicio de datos para cargar la información verificada de los 20 equipos.</div></div>
+<details class="settings" open><summary>Conexión segura de datos</summary><p>Introduce aquí la dirección pública de tu Cloudflare Worker. La clave API se guarda únicamente en Cloudflare, nunca en esta web.</p>
+<div class="field"><label for="workerUrl">Dirección del servidor (Worker URL)</label><input id="workerUrl" type="url" placeholder="https://goalninety-api.tucuenta.workers.dev"></div>
+<div class="toolbar"><button class="btn primary" id="saveUrl">Guardar conexión</button><button class="btn" id="testUrl">Comprobar conexión</button><span class="status" id="connection"><i class="dot"></i> Sin configurar</span></div>
+</details>
+</section></main><footer>GOALNINETY · Proyecto independiente · Datos de API Ninjas · No afiliado a LaLiga</footer>
 <script>
-const views={
-inicio:['Tu casa del fútbol','<div class="notice"><strong>GOALNINETY está en preparación.</strong> Esta primera versión contiene la interfaz. Estamos preparando la conexión de datos para ofrecer clasificación, resultados y minutos de partido verificados.</div><div class="empty"><div class="symbol">⚽</div><strong>LaLiga, sin perderte nada</strong>En las próximas versiones tendrás marcadores, jornadas, estadísticas y avisos de tus equipos favoritos.</div>'],
-clasificacion:['Clasificación','<div class="empty"><div class="symbol">🏆</div><strong>Clasificación de LaLiga</strong>La tabla oficial aparecerá aquí cuando conectemos una fuente de datos verificada.</div>'],
-directo:['Partidos en directo','<div class="empty"><div class="symbol">🔴</div><strong>No hay datos en directo conectados</strong>No mostraremos marcadores ni minutos inventados. La conexión de resultados en vivo está pendiente.</div>'],
-calendario:['Calendario y resultados','<div class="empty"><div class="symbol">📅</div><strong>Jornadas de LaLiga</strong>Próximos encuentros y resultados anteriores se mostrarán aquí al conectar el calendario oficial.</div>'],
-favoritos:['Tus equipos favoritos','<div class="empty"><div class="symbol">☆</div><strong>Personaliza tus avisos</strong>En la siguiente fase podrás elegir equipos y activar avisos de inicio, goles y final de partido.</div>']
-};
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-selected',b===btn?'true':'false')});
- const [title,body]=views[btn.dataset.view];document.getElementById('view').innerHTML='<div class="section-head"><h2>'+title+'</h2><span class="season">Temporada 2026/27</span></div>'+body;
-}));
-</script>
-</body></html>
+const $=s=>document.querySelector(s);
+let apiBase=localStorage.getItem('gn_worker_url')||'';
+let standings=[],matches=[],matchOffset=0,loading=false;
+$('#workerUrl').value=apiBase;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setStatus(ok,msg){$('#connection').innerHTML='<i class="dot '+(ok?'ok':'')+'"></i>'+esc(msg)}
+function dateText(m){const d=m.date||m.start_time;if(!d)return 'Fecha por confirmar';const x=new Date((m.start_time||m.date)+'Z');return new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'}).format(x)}
+function initials(t){return String(t?.abbreviation||t?.name||'??').replace(/[^A-Za-zÁÉÍÓÚÜÑ]/g,'').slice(0,3).toUpperCase()}
+function matchCard(m){const home=m.home_team||{},away=m.away_team||{};const played=m.home_score!==null&&m.home_score!==undefined&&m.away_score!==null&&m.away_score!==undefined;const score=played?esc(m.home_score)+' – '+esc(m.away_score):'—';const state=m.status==='final'?'FINAL':m.status_detail||m.status||'PROGRAMADO';return '<article class="match"><div class="club"><i class="crest">'+esc(initials(home))+'</i><span>'+esc(home.name||'Local')+'</span></div><div><div class="score">'+score+'</div><div class="match-meta">'+esc(state)+'</div><div class="match-meta">'+esc(dateText(m))+'</div></div><div class="club away"><span>'+esc(away.name||'Visitante')+'</span><i class="crest">'+esc(initials(away))+'</i></div></article>'}
+function showError(title,detail){$('#view').innerHTML='<div class="section-head"><h2>'+esc(title)+'</h2><span class="season">Temporada 2026/27</span></div><div class="notice error"><strong>No se han podido cargar los datos.</strong><br>'+esc(detail)+'</div><button class="btn primary" onclick="loadCurrent()">Reintentar</button>'}
+async function request(path){if(!apiBase)throw new Error('Configura primero la dirección del servidor seguro en el apartado inferior.');const r=await fetch(apiBase.replace(/\/$/,'')+path);if(!r.ok){let e={};try{e=await r.json()}catch{}throw new Error(e.error||('Error HTTP '+r.status))}return r.json()}
+async function loadStandings(){if(!standings.length)standings=await request('/api/standings');return standings}
+async function loadMatches(reset=false){if(reset){matches=[];matchOffset=0}const data=await request('/api/matches?offset='+matchOffset);const rows=Array.isArray(data)?data:(data.matches||[]);matches.push(...rows);matchOffset+=rows.length;return rows}
+function renderTable(){const rows=[...standings].sort((a,b)=>(a.league_rank??99)-(b.league_rank??99));return '<div class="table-wrap"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>V</th><th>E</th><th>D</th><th>GF</th><th>GC</th><th>Pts</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="rank">'+esc(r.league_rank||i+1)+'</td><td class="team">'+esc(r.team?.name||r.team_name||'Equipo')+'</td><td>'+esc(r.games_played)+'</td><td>'+esc(r.wins)+'</td><td>'+esc(r.draws)+'</td><td>'+esc(r.losses)+'</td><td>'+esc(r.goals_for)+'</td><td>'+esc(r.goals_against)+'</td><td class="points">'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>'}
+function renderMatches(list,empty){return list.length?'<div class="matches">'+list.map(matchCard).join('')+'</div>':'<div class="empty"><div class="symbol">⚽</div><strong>'+esc(empty)+'</strong>No hay partidos disponibles en esta página de datos.</div>'}
+async function loadCurrent(){await showView(currentView)}
+let currentView='inicio';
+async function showView(view){currentView=view;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#view').innerHTML='<div class="section-head"><h2>Cargando datos…</h2><span class="season">Temporada 2026/27</span></div><div class="empty">Consultando la fuente de datos…</div>';
+try{
+if(view==='clasificacion'){await loadStandings();$('#view').innerHTML='<div class="section-head"><h2>Clasificación</h2><span class="season">LaLiga 2026/27</span></div>'+renderTable()+'<p class="muted">Orden oficial proporcionado por la fuente de datos.</p>'}
+else if(view==='resultados'||view==='calendario'||view==='directo'){if(!matches.length)await loadMatches(true);let list=matches;if(view==='resultados')list=matches.filter(m=>m.status==='final').sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(view==='calendario')list=matches.filter(m=>m.status!=='final').sort((a,b)=>String(a.date).localeCompare(String(b.date)));if(view==='directo')list=matches.filter(m=>m.status==='in_progress'||m.status==='live');$('#view').innerHTML='<div class="section-head"><h2>'+({resultados:'Últimos resultados',calendario:'Próximos partidos',directo:'En directo'}[view])+'</h2><span class="season">LaLiga 2026/27</span></div>'+(view==='directo'?'<div class="notice">El plan gratuito informa del estado del partido, pero no ofrece marcador ni minuto en vivo. No mostraremos datos en directo que no estén disponibles.</div>':'')+renderMatches(list,view==='resultados'?'Todavía no hay resultados cargados':'No hay partidos en esta lista')+'<div class="toolbar"><button class="btn" id="more">Cargar más partidos</button><button class="btn" id="refresh">Actualizar</button></div>';}
+else{await loadStandings();if(!matches.length)await loadMatches(true);const recent=matches.filter(m=>m.status==='final').sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,4);const next=matches.filter(m=>m.status!=='final').sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,4);$('#view').innerHTML='<div class="section-head"><h2>Resumen de LaLiga</h2><span class="season">2026/27</span></div><div class="toolbar"><span class="status"><i class="dot ok"></i> Fuente de datos conectada</span><button class="btn" id="refresh">Actualizar</button></div><h2 style="margin:20px 0 12px">Primeros puestos</h2>'+renderTable().replace(/<tbody>[\s\S]*?<\/tbody>/,'<tbody>'+[...standings].sort((a,b)=>(a.league_rank??99)-(b.league_rank??99)).slice(0,5).map((r,i)=>'<tr><td class="rank">'+esc(r.league_rank||i+1)+'</td><td class="team">'+esc(r.team?.name||r.team_name||'Equipo')+'</td><td>'+esc(r.games_played)+'</td><td>'+esc(r.wins)+'</td><td>'+esc(r.draws)+'</td><td>'+esc(r.losses)+'</td><td>'+esc(r.goals_for)+'</td><td>'+esc(r.goals_against)+'</td><td class="points">'+esc(r.points)+'</td></tr>').join('')+'</tbody>')+'<h2 style="margin:24px 0 12px">Últimos resultados</h2>'+renderMatches(recent,'Aún no hay resultados')+'<h2 style="margin:24px 0 12px">Próximos encuentros</h2>'+renderMatches(next,'No hay próximos partidos cargados')}
+const more=$('#more');if(more)more.onclick=async()=>{more.disabled=true;try{await loadMatches();showView(view)}catch(e){showError('Partidos',e.message)}};const refresh=$('#refresh');if(refresh)refresh.onclick=async()=>{standings=[];matches=[];matchOffset=0;showView(view)};
+}catch(e){showError('Conexión pendiente',e.message);setStatus(false,'Error de conexión')}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+$('#saveUrl').onclick=()=>{apiBase=$('#workerUrl').value.trim().replace(/\/$/,'');localStorage.setItem('gn_worker_url',apiBase);setStatus(!!apiBase,apiBase?'Dirección guardada':'Sin configurar');showView('inicio')};
+$('#testUrl').onclick=async()=>{apiBase=$('#workerUrl').value.trim().replace(/\/$/,'');try{const h=await request('/api/health');setStatus(true,'Servidor conectado · '+h.competition);showView('inicio')}catch(e){setStatus(false,e.message)}};
+window.loadCurrent=loadCurrent;
+</script></body></html>
