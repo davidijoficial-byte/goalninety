@@ -57,12 +57,21 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return json({ ok: true, competition: "LaLiga EA SPORTS", season: SEASON });
     if (url.pathname === "/api/live") {
+      const competitions = {
+        laliga: { code: "esp.1", name: "LaLiga" },
+        premier: { code: "eng.1", name: "Premier League" },
+        bundesliga: { code: "ger.1", name: "Bundesliga" },
+        seriea: { code: "ita.1", name: "Serie A" },
+        ligue1: { code: "fra.1", name: "Ligue 1" },
+        champions: { code: "uefa.champions", name: "Champions League" }
+      };
+      const selected = competitions[url.searchParams.get("competition") || "laliga"] || competitions.laliga;
       const cache = caches.default;
-      const cacheKey = new Request("https://goalninety-cache.invalid/espn-laliga-live");
+      const cacheKey = new Request("https://goalninety-cache.invalid/espn-live-" + selected.code);
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
       try {
-        const upstream = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard", {
+        const upstream = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + selected.code + "/scoreboard", {
           headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)", "accept": "application/json" },
           cf: { cacheTtl: 20, cacheEverything: true }
         });
@@ -76,6 +85,7 @@ export default {
           const away = competitors.find(team => team.homeAway === "away") || competitors[1] || {};
           return {
             id: event.id || competition.id || "",
+            competition: selected.name,
             status: status.type && status.type.state === "in" ? "in_progress" : (status.type && status.type.state) || "scheduled",
             clock: status.displayClock || status.type && (status.type.shortDetail || status.type.detail) || "",
             home_score: home.score == null ? null : Number(home.score),
