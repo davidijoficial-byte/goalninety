@@ -49,6 +49,65 @@ input{width:100%;background:#07130eaa;border:1px solid #ffffff30;color:white;pad
 footer{text-align:center;color:#8fa197;font-size:11px;padding:22px}
 @media(max-width:600px){header{padding:15px}.tag{display:none}.hero{margin:20px 0}.match{gap:5px;padding:12px 8px}.club{font-size:12px;gap:5px}.crest{width:25px;height:25px}.score{font-size:17px}.boxline{left:18vw;right:18vw}}
 @media(min-width:850px){main{margin-top:4vh}.hero{margin:42px 0}}
+ 
+/* GOALNINETY visual system: standings, fixtures, clubs and stats */
+.content{padding:clamp(15px,3vw,26px)}
+.section-head{margin:8px 0 18px;padding-bottom:12px;border-bottom:1px solid #ffffff12}
+.section-head h2{font-size:clamp(20px,3vw,25px);font-weight:900}
+.season{padding:6px 10px;border:1px solid #a6ff5530;border-radius:20px;background:#a6ff550c;color:#baff83;font-weight:800;letter-spacing:.03em}
+.notice{box-shadow:inset 3px 0 #a6ff55,0 8px 24px #0002;padding:15px 17px}
+.toolbar{padding:10px 12px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff06}
+.btn{transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.btn:hover{transform:translateY(-1px);border-color:#a6ff5590;background:#a6ff5512}
+.btn.primary{box-shadow:0 5px 18px #a6ff5525}
+.table-wrap{border-color:#a6ff5525;background:linear-gradient(180deg,#ffffff07,#ffffff02);box-shadow:0 12px 30px #0003}
+table{min-width:590px}
+th{position:sticky;top:0;background:#142019;color:#b8c7bb;text-transform:uppercase;font-size:10px;letter-spacing:.09em;padding:14px 9px}
+td{padding:13px 9px;font-variant-numeric:tabular-nums}
+tbody tr{transition:background .18s ease}
+tbody tr:hover{background:#a6ff550c}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.rank-top{background:linear-gradient(90deg,#a6ff550d,transparent 55%)}
+tbody tr.rank-bottom{background:linear-gradient(90deg,#ff62620a,transparent 55%)}
+.rank{font-weight:900;color:#c5d2c8}
+.points{font-size:14px}
+.team-cell{gap:11px}
+.team-cell .crest-shell{background:#fff;border-color:#ffffff30;box-shadow:0 2px 9px #0004}
+.matches{gap:12px}
+.match{border-color:#ffffff18;background:linear-gradient(135deg,#ffffff0a,#ffffff03);box-shadow:0 7px 22px #0002;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.match:hover{transform:translateY(-2px);border-color:#a6ff5550;background:linear-gradient(135deg,#a6ff550d,#ffffff04)}
+.match-final{border-left:3px solid #a6ff5580}
+.match-scheduled{border-left:3px solid #78a8ff80}
+.match .club .crest-shell{background:#fff;border-color:#ffffff30}
+.match .score{font-size:22px;letter-spacing:-.04em}
+.match-meta{letter-spacing:.02em}
+.team-grid{gap:13px}
+.team-card{position:relative;min-height:76px;padding:15px;border-color:#ffffff18;background:linear-gradient(135deg,#ffffff0b,#ffffff03);box-shadow:0 8px 22px #0002;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.team-card:after{content:"›";margin-left:auto;color:#8da393;font-size:24px;line-height:1}
+.team-card:hover{transform:translateY(-2px);border-color:#a6ff5570;background:linear-gradient(135deg,#a6ff5515,#ffffff04)}
+.team-card .crest-shell{background:#fff;border-color:#ffffff35;box-shadow:0 4px 12px #0004}
+.field{margin:16px 0}
+.field label{font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+input:focus{outline:none;border-color:#a6ff55;box-shadow:0 0 0 3px #a6ff5520}
+.team-profile{position:relative;overflow:hidden;padding:22px;border-color:#a6ff5535;background:radial-gradient(ellipse at 10% 0%,#a6ff5517,transparent 60%),linear-gradient(145deg,#14251a,#0b1510);box-shadow:0 12px 32px #0004}
+.team-profile>.crest-shell{background:#fff;border-color:#ffffff50;box-shadow:0 7px 18px #0005}
+.team-profile h2{font-size:25px;font-weight:950}
+.stat-grid{gap:10px}
+.stat{border:1px solid #ffffff12;background:linear-gradient(145deg,#ffffff0c,#ffffff03);padding:14px 8px}
+.stat b{font-size:24px;text-shadow:0 2px 14px #a6ff5520}
+.stat small{font-weight:800;letter-spacing:.06em}
+.stats-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin:16px 0}
+.stat-leader{padding:15px;border:1px solid #ffffff17;border-radius:15px;background:linear-gradient(145deg,#ffffff0a,#ffffff03);box-shadow:0 8px 22px #0002}
+.stat-leader-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+.stat-leader-head h3{margin:0;font-size:14px}
+.stat-leader-head small{color:var(--muted);font-size:10px}
+.stat-leader-row{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff0d;font-size:12px}
+.stat-leader-row .crest-shell{width:25px;height:25px;background:#fff}
+.stat-leader-row strong{color:#caffaa;font-size:13px;font-variant-numeric:tabular-nums}
+.stat-bar{height:4px;border-radius:5px;background:#ffffff12;overflow:hidden;margin-top:5px}
+.stat-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#4caa45,#c4ff7a)}
+@media(max-width:600px){.content{padding:15px}.section-head{align-items:flex-start}.team-card{min-height:70px;padding:12px}.team-profile{padding:17px}.stat-leader{padding:13px}}
+
 </style>
 </head>
 <body><div class="pitch" aria-hidden="true"></div><div class="boxline top"></div><div class="boxline bottom"></div><div class="glow"></div>
@@ -81,7 +140,7 @@ const LOGO_FILES={
 function normalizeTeamName(name){return String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
 function logoUrl(name){const key=normalizeTeamName(name);const file=LOGO_FILES[key]||Object.entries(LOGO_FILES).find(([alias])=>key.includes(alias)&&alias.length>5)?.[1];return file?'assets/crests/'+encodeURIComponent(file):''}
 function teamCrest(name,size='small'){const url=logoUrl(name);const fallback=esc(initials({name}));const raw=url?'https://raw.githubusercontent.com/davidijoficial-byte/goalninety/main/'+(url.startsWith('/')?url.slice(1):url):'';const img=url?'<img src="'+url+'" data-fallback="'+raw+'" alt="Escudo de '+esc(name)+'" loading="lazy" onerror="if(this.dataset.fallback){const next=this.dataset.fallback;this.dataset.fallback=this.dataset.fallback.slice(0,0);this.src=next}else{this.remove();this.nextElementSibling.hidden=false}">':'';return '<span class="crest-shell '+(size==='large'?'large':'')+'">'+img+'<i class="crest-fallback" '+(url?'hidden':'')+'>'+fallback+'</i></span>'}
-function matchCard(m){const home=m.home_team||{},away=m.away_team||{};const final=m.status==='final'&&m.home_score!=null&&m.away_score!=null;const live=m.status==='in_progress';const hasScore=m.home_score!=null&&m.away_score!=null&&Number.isFinite(Number(m.home_score))&&Number.isFinite(Number(m.away_score));const score=(final||live)&&hasScore?esc(m.home_score)+' – '+esc(m.away_score):live?'EN JUEGO':'—';const labels={scheduled:'PROGRAMADO',in_progress:'EN JUEGO',final:'FINALIZADO',postponed:'APLAZADO',canceled:'CANCELADO',suspended:'SUSPENDIDO',delayed:'RETRASADO'};const state=live?'EN JUEGO'+(m.clock?' · '+esc(m.clock):''):(labels[m.status]||'ESTADO NO DISPONIBLE');const round=m.round?'<div class="match-meta">'+esc(m.round)+'</div>':'';const venue=m.venue?.name?'<div class="match-venue">'+esc(m.venue.name)+'</div>':'';if(live){return '<article class="match live-match"><div class="live-top"><span class="live-label"><i class="live-pulse"></i> EN DIRECTO</span><span class="live-league">LALIGA EA SPORTS</span></div><div class="live-scoreline"><div class="live-team">'+teamCrest(home.name||'Local','large')+'<span class="live-team-name">'+esc(home.name||'Local')+'</span></div><div class="live-score-center"><div class="live-score-number">'+(hasScore?esc(m.home_score)+' – '+esc(m.away_score):'—')+'</div><div class="live-clock">'+(m.clock?esc(m.clock):'EN JUEGO')+'</div></div><div class="live-team">'+teamCrest(away.name||'Visitante','large')+'<span class="live-team-name">'+esc(away.name||'Visitante')+'</span></div></div>'+(m.venue?.name?'<div class="live-venue">'+esc(m.venue.name)+'</div>':'')+'</article>'}return '<article class="match"><div class="club">'+teamCrest(home.name||'Local')+'<span>'+esc(home.name||'Local')+'</span></div><div><div class="score">'+score+'</div><div class="match-meta">'+state+'</div><div class="match-meta">'+esc(dateText(m))+'</div>'+round+venue+'</div><div class="club away"><span>'+esc(away.name||'Visitante')+'</span>'+teamCrest(away.name||'Visitante')+'</div></article>'}
+function matchCard(m){const home=m.home_team||{},away=m.away_team||{};const final=m.status==='final'&&m.home_score!=null&&m.away_score!=null;const live=m.status==='in_progress';const hasScore=m.home_score!=null&&m.away_score!=null&&Number.isFinite(Number(m.home_score))&&Number.isFinite(Number(m.away_score));const score=(final||live)&&hasScore?esc(m.home_score)+' – '+esc(m.away_score):live?'EN JUEGO':'—';const labels={scheduled:'PROGRAMADO',in_progress:'EN JUEGO',final:'FINALIZADO',postponed:'APLAZADO',canceled:'CANCELADO',suspended:'SUSPENDIDO',delayed:'RETRASADO'};const state=live?'EN JUEGO'+(m.clock?' · '+esc(m.clock):''):(labels[m.status]||'ESTADO NO DISPONIBLE');const round=m.round?'<div class="match-meta">'+esc(m.round)+'</div>':'';const venue=m.venue?.name?'<div class="match-venue">'+esc(m.venue.name)+'</div>':'';if(live){return '<article class="match live-match"><div class="live-top"><span class="live-label"><i class="live-pulse"></i> EN DIRECTO</span><span class="live-league">LALIGA EA SPORTS</span></div><div class="live-scoreline"><div class="live-team">'+teamCrest(home.name||'Local','large')+'<span class="live-team-name">'+esc(home.name||'Local')+'</span></div><div class="live-score-center"><div class="live-score-number">'+(hasScore?esc(m.home_score)+' – '+esc(m.away_score):'—')+'</div><div class="live-clock">'+(m.clock?esc(m.clock):'EN JUEGO')+'</div></div><div class="live-team">'+teamCrest(away.name||'Visitante','large')+'<span class="live-team-name">'+esc(away.name||'Visitante')+'</span></div></div>'+(m.venue?.name?'<div class="live-venue">'+esc(m.venue.name)+'</div>':'')+'</article>'}return '<article class="match match-'+(m.status||'unknown')+'"><div class="club">'+teamCrest(home.name||'Local')+'<span>'+esc(home.name||'Local')+'</span></div><div><div class="score">'+score+'</div><div class="match-meta">'+state+'</div><div class="match-meta">'+esc(dateText(m))+'</div>'+round+venue+'</div><div class="club away"><span>'+esc(away.name||'Visitante')+'</span>'+teamCrest(away.name||'Visitante')+'</div></article>'}
 function showError(title,detail){$('#view').innerHTML='<div class="section-head"><h2>'+esc(title)+'</h2><span class="season">Temporada 2026/27</span></div><div class="notice error"><strong>No se han podido cargar los datos.</strong><br>'+esc(detail)+'</div><button class="btn primary" onclick="loadCurrent()">Reintentar</button>'}
 async function request(path){if(!apiBase)throw new Error('Configura primero la dirección del servidor seguro en el apartado inferior.');const r=await fetch(apiBase.replace(/\/$/,'')+path);if(!r.ok){let e={};try{e=await r.json()}catch{}throw new Error((e.error||('Error HTTP '+r.status))+(e.diagnostics?' · '+e.diagnostics.join(' | '):''))}return r.json()}
 async function loadStandings(){if(!standings.length)standings=await request('/api/standings');return standings}
@@ -91,13 +150,16 @@ function teamCards(){const rows=[...standings].sort((a,b)=>(a.league_rank??99)-(
 function renderStats(){
 const rows=[...standings];
 const leaders=(title,field,desc,ascending=false)=>{
-const sorted=[...rows].sort((a,b)=>{
-const av=Number(a[field]??0),bv=Number(b[field]??0);
-return ascending?av-bv:bv-av;
-});
-return '<section style="margin:18px 0"><div class="section-head"><h2>'+title+'</h2><span class="season">'+desc+'</span></div><div class="matches">'+sorted.slice(0,5).map((r,i)=>'<div class="match" style="grid-template-columns:34px 1fr auto"><strong class="points">#'+(i+1)+'</strong><div class="club">'+teamCrest(r.team?.name||'Equipo')+'<span>'+esc(r.team?.name||'Equipo')+'</span></div><strong class="points">'+esc(r[field]??'—')+'</strong></div>').join('')+'</div></section>';
+const sorted=[...rows].sort((a,b)=>{const av=Number(a[field]??0),bv=Number(b[field]??0);return ascending?av-bv:bv-av}).slice(0,5);
+const max=Math.max(1,...sorted.map(r=>Number(r[field]??0)));
+return '<section class="stat-leader"><div class="stat-leader-head"><h3>'+title+'</h3><small>'+desc+'</small></div>'+sorted.map((r,i)=>{const value=Number(r[field]??0);const name=r.team?.name||r.team_name||'Equipo';return '<div class="stat-leader-row"><span class="rank">'+(i+1)+'</span><div><div style="display:flex;align-items:center;gap:7px">'+teamCrest(name)+'<span>'+esc(name)+'</span></div><div class="stat-bar"><i style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></i></div></div><strong>'+esc(value)+'</strong></div>'}).join('')+'</section>';
 };
-return '<div class="section-head"><h2>Estadísticas de LaLiga</h2><span class="season">Temporada 2026/27</span></div>'+leaders('Más puntos','points','Puntos')+leaders('Más victorias','wins','Victorias')+leaders('Mejores defensas','goals_against','Goles encajados',true)+leaders('Más goles a favor','goals_for','Goles marcados')+'<div class="notice">Los rankings de equipos se calculan con la clasificación oficial. La fuente conectada no ofrece estadísticas individuales de goles de jugadores, por lo que no mostraremos un máximo goleador inventado.</div>';
+const total=rows.length;
+const played=rows.reduce((n,r)=>n+Number(r.games_played||0),0);
+const goals=rows.reduce((n,r)=>n+Number(r.goals_for||0),0);
+const wins=rows.reduce((n,r)=>n+Number(r.wins||0),0);
+const summary=(v,l)=>'<div class="stat"><b>'+v+'</b><small>'+l+'</small></div>';
+return '<div class="section-head"><h2>Estadísticas de LaLiga</h2><span class="season">Temporada 2026/27</span></div><div class="stat-grid">'+summary(total,'EQUIPOS')+summary(played,'PARTIDOS DE EQUIPO')+summary(goals,'GOLES MARCADOS')+summary(wins,'VICTORIAS')+'</div><div class="stats-board">'+leaders('Más puntos','points','Puntos')+leaders('Más victorias','wins','Victorias')+leaders('Mejores defensas','goals_against','Menos goles encajados',true)+leaders('Más goles a favor','goals_for','Goles marcados')+'</div><div class="notice">Estadísticas calculadas con la clasificación oficial disponible. La fuente conectada no ofrece datos individuales de goleadores, por lo que no mostramos cifras inventadas.</div>';
 }
 
 async function showTeam(teamId){try{
@@ -120,7 +182,7 @@ const stat=(value,label)=>'<div class="stat"><b>'+esc(value??'—')+'</b><small>
 $('#view').innerHTML='<button class="btn back" id="backTeams">← Volver a equipos</button><div class="team-profile">'+teamCrest(team.name||'Equipo','large')+'<h2 style="margin-top:12px">'+esc(team.name||'Equipo')+'</h2><p class="muted">'+esc([club?.city,venue.name,venue.city].filter(Boolean).join(' · ')||'Ficha de equipo')+'</p>'+(row?'<div class="stat-grid">'+stat(row.points,'PUNTOS')+stat(row.games_played,'PARTIDOS')+stat(row.wins,'VICTORIAS')+stat(row.draws,'EMPATES')+stat(row.losses,'DERROTAS')+stat(row.goals_for,'GOLES A FAVOR')+stat(row.goals_against,'GOLES EN CONTRA')+stat(row.goal_difference,'DIF. DE GOLES')+'</div>':'<p class="muted">Estadísticas de clasificación no disponibles.</p>')+(form?'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px"><strong style="font-size:12px">ÚLTIMOS 5</strong>'+form+'</div>':'')+'</div><div class="section-head"><h2>Próximos partidos</h2><span class="season">'+upcoming.length+' programados</span></div>'+renderMatches(upcoming,'No hay próximos partidos programados')+'<div class="section-head" style="margin-top:25px"><h2>Últimos resultados</h2><span class="season">'+completed.length+' finalizados</span></div>'+renderMatches(completed.slice(0,10),'No hay resultados disponibles para este equipo');
 $('#backTeams').onclick=()=>showView('equipos');
 }catch(e){showError('Ficha de equipo',e.message)}}
-function renderTable(){const rows=[...standings].sort((a,b)=>(a.league_rank??99)-(b.league_rank??99));return '<div class="table-wrap"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>V</th><th>E</th><th>D</th><th>GF</th><th>GC</th><th>Pts</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td class="rank">'+esc(r.league_rank||i+1)+'</td><td class="team"><span class="team-cell">'+teamCrest(r.team?.name||r.team_name||'Equipo')+'<span>'+esc(r.team?.name||r.team_name||'Equipo')+'</span></span></td><td>'+esc(r.games_played)+'</td><td>'+esc(r.wins)+'</td><td>'+esc(r.draws)+'</td><td>'+esc(r.losses)+'</td><td>'+esc(r.goals_for)+'</td><td>'+esc(r.goals_against)+'</td><td class="points">'+esc(r.points)+'</td></tr>').join('')+'</tbody></table></div>'}
+function renderTable(){const rows=[...standings].sort((a,b)=>(a.league_rank??99)-(b.league_rank??99));return '<div class="table-wrap"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>V</th><th>E</th><th>D</th><th>GF</th><th>GC</th><th>Pts</th></tr></thead><tbody>'+rows.map((r,i)=>{const pos=Number(r.league_rank||i+1);const zone=pos<=4?'rank-top':pos>=18?'rank-bottom':'';return '<tr class="'+zone+'"><td class="rank">'+pos+'</td><td class="team"><span class="team-cell">'+teamCrest(r.team?.name||r.team_name||'Equipo')+'<span>'+esc(r.team?.name||r.team_name||'Equipo')+'</span></span></td><td>'+esc(r.games_played)+'</td><td>'+esc(r.wins)+'</td><td>'+esc(r.draws)+'</td><td>'+esc(r.losses)+'</td><td>'+esc(r.goals_for)+'</td><td>'+esc(r.goals_against)+'</td><td class="points">'+esc(r.points)+'</td></tr>'}).join('')+'</tbody></table></div><div class="toolbar"><span class="status"><i class="dot ok"></i> Zona europea destacada</span><span class="muted">Las últimas posiciones se resaltan visualmente</span></div>'}
 function renderMatches(list,empty){return list.length?'<div class="matches">'+list.map(matchCard).join('')+'</div>':'<div class="empty"><div class="symbol">⚽</div><strong>'+esc(empty)+'</strong>No hay partidos disponibles en esta página de datos.</div>'}
 async function loadCurrent(){await showView(currentView)}
 let currentView='inicio';
