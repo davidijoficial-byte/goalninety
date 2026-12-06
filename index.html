@@ -442,6 +442,11 @@ body[data-gn-density="compact"] .content{padding:14px}
 .broadcast-main{display:flex;align-items:center;gap:12px;margin-top:12px}
 .broadcast-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:13px;background:#a6ff5518;border:1px solid #a6ff5540;font-size:21px}
 .broadcast-main strong{display:block;font-size:16px}
+.broadcast-channel-logo{width:48px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;padding:5px;border-radius:10px;background:#fff;border:1px solid #ffffff55;box-shadow:0 3px 12px #0004}
+.broadcast-channel-logo img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.broadcast-channel-logo .broadcast-logo-fallback{display:none;color:#101810;font-size:10px;font-weight:1000;letter-spacing:-.04em;text-align:center;line-height:1.05}
+.broadcast-channel-logo img[hidden]+.broadcast-logo-fallback{display:block}
+
 .broadcast-main small{display:block;color:var(--muted);margin-top:3px}
 .broadcast-note{font-size:11px;color:#aab9ae;margin:12px 0 0}
 .broadcast-source{display:inline-block;margin-top:9px;color:#baff83;font-size:11px;text-decoration:none}
@@ -593,6 +598,18 @@ function broadcastCompetitionSlug(match){
  const name=String(match?.competition||match?.competition_name||"").toLowerCase();
  return name.includes("premier")?"premier":name.includes("bundes")?"bundesliga":name.includes("serie")?"seriea":name.includes("ligue")?"ligue1":name.includes("champions")?"champions":"laliga";
 }
+function broadcastLogoInfo(channel,platform){
+ const name=String(channel||"")+" "+String(platform||"");
+ if(/dazn/i.test(name))return {url:"https://cdn.simpleicons.org/dazn/111111",alt:"DAZN",fallback:"DAZN"};
+ if(/movistar/i.test(name))return {url:"https://cdn.simpleicons.org/movistar/00AEEF",alt:"Movistar Plus+",fallback:"MOVISTAR"};
+ if(/orange/i.test(name))return {url:"https://cdn.simpleicons.org/orange/FF7900",alt:"Orange TV",fallback:"ORANGE"};
+ if(/laliga/i.test(name))return {url:"https://cdn.simpleicons.org/laliga/111111",alt:"LaLiga",fallback:"LALIGA"};
+ return {url:"",alt:"",fallback:"TV"};
+}
+function renderBroadcastLogo(channel,platform){
+ const logo=broadcastLogoInfo(channel,platform);
+ return '<span class="broadcast-channel-logo" aria-label="Logotipo de '+esc(logo.alt||logo.fallback)+'">'+(logo.url?'<img src="'+esc(logo.url)+'" alt="'+esc(logo.alt)+'" loading="lazy" onerror="this.hidden=true">':'')+'<span class="broadcast-logo-fallback">'+esc(logo.fallback)+'</span></span>';
+}
 function renderBroadcastLoading(){
  return '<section class="broadcast-panel" id="broadcastPanel"><div class="broadcast-head">📺 Dónde ver el partido</div><div class="broadcast-main"><span class="broadcast-icon">⌛</span><span><strong>Consultando la programación…</strong><small>Buscando el canal o plataforma en España</small></span></div></section>';
 }
@@ -611,7 +628,7 @@ async function loadBroadcastInfo(match){
   if(!panel)return;
   const title=data.confirmed?(data.channel||data.platform):(data.available?(data.platform||data.channel):"Sin emisión confirmada");
   const sub=data.confirmed?"Canal confirmado para este encuentro":data.available?"Plataforma con derechos; señal concreta pendiente de confirmar":"No hay un canal confirmado para este partido";
-  panel.innerHTML='<div class="broadcast-head">📺 Dónde ver el partido</div><div class="broadcast-main"><span class="broadcast-icon">📡</span><span><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small></span></div><p class="broadcast-note">'+esc(data.note||"")+'</p>'+(data.source_url?'<a class="broadcast-source" href="'+esc(data.source_url)+'" target="_blank" rel="noopener noreferrer">Fuente: '+esc(data.source||"Programación oficial")+' ↗</a>':'');
+  panel.innerHTML='<div class="broadcast-head">📺 Dónde ver el partido</div><div class="broadcast-main">'+renderBroadcastLogo(data.channel||title,data.platform)+'<span><strong>'+esc(title)+'</strong><small>'+esc(sub)+'</small></span></div><p class="broadcast-note">'+esc(data.note||"")+'</p>'+(data.source_url?'<a class="broadcast-source" href="'+esc(data.source_url)+'" target="_blank" rel="noopener noreferrer">Fuente: '+esc(data.source||"Programación oficial")+' ↗</a>':'');
  }catch(e){
   const panel=document.getElementById("broadcastPanel");
   if(panel)panel.innerHTML='<div class="broadcast-head">📺 Dónde ver el partido</div><p class="broadcast-note">No se ha podido consultar la programación en este momento.</p>';
