@@ -68,7 +68,7 @@ export default {
         { url: "https://e00-marca.uecdn.es/rss/portada.xml", name: "MARCA" }
       ];
       const decode = value => value
-        .replace(/<!\\[CDATA\\[|\\]\\]>/g, "")
+        .replace(/<!\[CDATA\[|\]\]>/g, "")
         .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
         .replace(/&#39;/g, "'").replace(/&apos;/g, "'")
         .replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
@@ -87,20 +87,20 @@ export default {
             continue;
           }
           const xml = await upstream.text();
-          const blocks = [...xml.matchAll(/<(?:[\\w.-]+:)?(?:item|entry)(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?(?:item|entry)>/gi)];
+          const blocks = [...xml.matchAll(/<(?:[\w.-]+:)?(?:item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/(?:[\w.-]+:)?(?:item|entry)>/gi)];
           if (!blocks.length) {
             diagnostics.push(feed.name + ": formato RSS/Atom no reconocido");
             continue;
           }
           const items = blocks.slice(0, 20).map(match => {
             const field = name => {
-              const pattern = new RegExp("<(?:[\\\\w.-]+:)?" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\\\w.-]+:)?" + name + ">", "i");
+              const pattern = new RegExp("<(?:[\\w.-]+:)?" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?" + name + ">", "i");
               const found = match[1].match(pattern);
               return found ? decode(found[1].replace(/<[^>]+>/g, " ")) : "";
             };
             let articleUrl = field("link");
             if (!articleUrl) {
-              const linkTag = match[1].match(/<(?:[\\w.-]+:)?link\\b[^>]*href=["']([^"']+)["'][^>]*\\/?\\s*>/i);
+              const linkTag = match[1].match(/<(?:[\w.-]+:)?link\b[^>]*href=["']([^"']+)["'][^>]*\/?\s*>/i);
               if (linkTag) articleUrl = decode(linkTag[1]);
             }
             const published = field("pubDate") || field("published") || field("updated") || field("dc:date");
@@ -110,7 +110,7 @@ export default {
               published,
               source: field("source") || feed.name
             };
-          }).filter(item => item.title && item.url && /^https?:\\/\\//i.test(item.url));
+          }).filter(item => item.title && item.url && /^https?:\/\//i.test(item.url));
           if (!items.length) {
             diagnostics.push(feed.name + ": no se encontraron titulares válidos");
             continue;
