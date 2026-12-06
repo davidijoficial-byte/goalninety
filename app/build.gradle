@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.goalninety.tv'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.goalninety.tv'
+        minSdk 23
+        targetSdk 30
+        versionCode 1
+        versionName '1.0.0'
+    }
+}
