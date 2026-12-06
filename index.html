@@ -329,8 +329,9 @@ button,a,select,[role="button"]{scroll-margin:24px}
 </section></main><div id="goalToast" class="goal-toast" role="status" aria-live="assertive" hidden><span class="goal-ball">⚽</span><span><strong>¡GOOOL!</strong><small id="goalToastText"></small></span></div><footer>GOALNINETY · Proyecto independiente · Datos de API Ninjas · No afiliado a LaLiga</footer>
 <script>
 const $=s=>document.querySelector(s);
+window.addEventListener('error',function(event){try{const host=document.querySelector('#liveTicker');if(host)host.innerHTML='<div class="ticker-inner"><span class="ticker-caption">GOALNINETY</span><span class="ticker-empty">Error al iniciar la app: '+String(event.message||'fallo de JavaScript').slice(0,140)+'</span></div>'}catch(e){}});
 const DEFAULT_API_BASE='https://goalninety-api.davidijoficial.workers.dev';
-let apiBase=localStorage.getItem('gn_worker_url')||DEFAULT_API_BASE;
+let apiBase=DEFAULT_API_BASE;try{apiBase=localStorage.getItem('gn_worker_url')||DEFAULT_API_BASE}catch(e){}
 let standings=[],matches=[],clubs=[],loading=false;
 const FAVORITES_KEY='gn_favorites_v1';let favorites={teams:{},players:{}};try{const saved=JSON.parse(localStorage.getItem(FAVORITES_KEY)||'{}');favorites={teams:saved.teams||{},players:saved.players||{}}}catch(e){}
 let goalScores=null,goalWatchTimer=null,goalToastTimer=null,goalAudio=null,goalAudioReady=false;
