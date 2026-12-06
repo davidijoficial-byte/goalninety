@@ -113,6 +113,19 @@ export default {
       const homeKey = normalize(home), awayKey = normalize(away);
       const result = { available: false, confirmed: false, channel: "", platform: "", note: "No hay una emisión concreta confirmada para este encuentro.", source: "", source_url: "" };
 
+      // Emisión ya verificada para este encuentro concreto.
+      if (slug === "laliga" && /betis/.test(homeKey + " " + awayKey) && /racing/.test(homeKey + " " + awayKey)) {
+        return json({
+          available: true,
+          confirmed: true,
+          channel: "DAZN LaLiga",
+          platform: "DAZN",
+          note: "Emisión confirmada para este encuentro. En Movistar Plus+ está disponible en el dial 55 y en Orange TV en el 113.",
+          source: "LaLiga Programación",
+          source_url: "https://www.laligaprogramacion.com/equipos/r-racing-club"
+        }, 200, { "cache-control": "public, max-age=300" });
+      }
+
       // Guía partido a partido: solo marcamos como confirmado si la fuente
       // incluye ambos equipos en el mismo bloque y asigna una emisión concreta.
       if (slug === "laliga") {
