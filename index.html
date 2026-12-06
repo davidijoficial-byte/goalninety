@@ -309,6 +309,32 @@ button,a,select,[role="button"]{scroll-margin:24px}
 .event-item .event-symbol{font-size:22px}.event-item small{display:block;color:var(--muted);margin-top:3px}
 
 @media(max-width:520px){.live-pitch{min-height:300px;padding:13px 5px}.pitch-player span{max-width:58px;font-size:9px}.pitch-player b{width:24px;height:24px}}
+
+/* GOALNINETY: recordatorios, buscador global y portada renovada */
+.global-search{display:grid;grid-template-columns:1fr auto;gap:9px;margin:12px 0 18px}
+.search-results{display:grid;gap:9px;margin-top:14px}
+.search-result{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff09;color:#f4f8f4;text-align:left;cursor:pointer}
+.search-result:hover{border-color:#a6ff5570;background:#a6ff5510}
+.search-result small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.search-type{margin-left:auto;color:#baff83;font-size:10px;font-weight:900;letter-spacing:.08em}
+.reminder-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 11px;border:1px solid #a6ff5550;border-radius:10px;background:#a6ff550e;color:#caffaa;font:inherit;font-size:11px;font-weight:850;cursor:pointer}
+.reminder-btn[aria-pressed="true"]{background:#a6ff5522;border-color:#a6ff55}
+.reminder-btn:disabled{opacity:.5;cursor:not-allowed}
+.home-v2-hero{position:relative;display:grid;grid-template-columns:1.5fr .8fr;gap:18px;align-items:center;padding:clamp(20px,4vw,34px);border:1px solid #a6ff5555;border-radius:22px;background:radial-gradient(ellipse at 85% 15%,#a6ff5528,transparent 42%),linear-gradient(125deg,#183923,#0a160e 70%);overflow:hidden;margin:12px 0 18px}
+.home-v2-hero h2{font-size:clamp(25px,4.4vw,42px);line-height:1.04;margin:9px 0}
+.home-v2-hero p{color:#c3d0c7;margin:0 0 15px}
+.home-v2-score{justify-self:end;text-align:center;padding:18px;border:1px solid #a6ff5545;border-radius:18px;background:#06140b88;min-width:145px}
+.home-v2-score b{display:block;color:var(--green);font-size:38px;line-height:1}
+.home-v2-score small{display:block;color:#c5d6c9;font-size:10px;letter-spacing:.1em;margin-top:7px}
+.home-v2-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 20px}
+.home-v2-shortcuts button{min-height:74px;padding:12px 8px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff09;color:#f4f8f4;font:inherit;font-weight:800;cursor:pointer}
+.home-v2-shortcuts button span{display:block;font-size:21px;margin-bottom:4px}
+.home-v2-section{margin:18px 0}
+.home-v2-section>h3{margin:0 0 11px;font-size:16px}
+.home-v2-reminders{padding:14px;border:1px solid #a6ff5530;border-radius:15px;background:#a6ff5508;margin:14px 0}
+.home-v2-reminders p{margin:5px 0;color:var(--muted);font-size:12px}
+@media(max-width:600px){.home-v2-hero{grid-template-columns:1fr}.home-v2-score{justify-self:start;display:flex;align-items:center;gap:12px;min-width:0;padding:11px 15px}.home-v2-score b{font-size:27px}.home-v2-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.global-search{grid-template-columns:1fr}.reminder-btn{font-size:10px}}
+@media(min-width:850px){.tv-mode .search-result{padding:18px}.tv-mode .reminder-btn{font-size:14px;padding:12px 15px}.tv-mode .home-v2-shortcuts button{font-size:18px;min-height:90px}}
 </style>
 </head>
 <body><div class="pitch" aria-hidden="true"></div><div class="boxline top"></div><div class="boxline bottom"></div><div class="glow"></div>
@@ -317,7 +343,7 @@ button,a,select,[role="button"]{scroll-margin:24px}
 <main><section class="hero"><div class="eyebrow">LaLiga EA SPORTS · Primera División</div><h1>Vive cada minuto.</h1><p>Todo lo que pasa en LaLiga, en un solo lugar.</p></section>
 <section class="panel" aria-label="Panel de LaLiga">
 <nav class="tabs" role="tablist">
-<button class="tab active" data-view="inicio">Resumen</button><button class="tab" data-view="clasificacion">Clasificación</button><button class="tab" data-view="resultados">Resultados</button><button class="tab" data-view="calendario">Calendario</button><button class="tab" data-view="directo">En directo</button><button class="tab" data-view="equipos">Equipos</button><button class="tab" data-view="jugadores">Jugadores</button><button class="tab" data-view="mi-futbol">★ Mi fútbol</button><button class="tab" data-view="estadisticas">Estadísticas</button><button class="tab" data-view="noticias">Noticias</button><button class="tab" data-view="experiencia">✦ Experiencia</button>
+<button class="tab active" data-view="inicio">Resumen</button><button class="tab" data-view="clasificacion">Clasificación</button><button class="tab" data-view="resultados">Resultados</button><button class="tab" data-view="calendario">Calendario</button><button class="tab" data-view="directo">En directo</button><button class="tab" data-view="equipos">Equipos</button><button class="tab" data-view="jugadores">Jugadores</button><button class="tab" data-view="mi-futbol">★ Mi fútbol</button><button class="tab" data-view="estadisticas">Estadísticas</button><button class="tab" data-view="noticias">Noticias</button><button class="tab" data-view="buscar">⌕ Buscar</button><button class="tab" data-view="experiencia">✦ Experiencia</button>
 </nav>
 <div class="content" id="view" aria-live="polite"><div class="section-head"><h2>Tu casa del fútbol</h2><span class="season">Temporada 2026/27</span></div>
 <div class="notice"><strong>GOALNINETY está listo para conectar los datos.</strong> La web ya tiene preparadas las secciones de clasificación, resultados y calendario. Falta configurar el servidor seguro y la clave del proveedor.</div>
@@ -462,6 +488,45 @@ function showMatchDetails(match,keepReturn=true){
  document.querySelectorAll('[data-match-fav]').forEach(button=>button.onclick=()=>{const id=button.dataset.matchFav,name=button.dataset.matchName;if(!id)return;const group=favorites.teams;if(group[id])delete group[id];else group[id]={team_id:id,name};saveFavorites();showMatchDetails(detailMatch,false)});
 }
 function bindMatchCards(){}
+
+/* --- Mejoras seleccionadas: recordatorios, búsqueda global y portada --- */
+const GN_REMINDERS_KEY='gn_match_reminders_v1';
+let gnReminders=[];
+try{gnReminders=JSON.parse(localStorage.getItem(GN_REMINDERS_KEY)||'[]');if(!Array.isArray(gnReminders))gnReminders=[]}catch(e){gnReminders=[]}
+function saveGNReminders(){try{localStorage.setItem(GN_REMINDERS_KEY,JSON.stringify(gnReminders))}catch(e){}}
+function gnMatchTime(m){const raw=m?.start_time||m?.date||'';if(!raw||/^\d{4}-\d{2}-\d{2}$/.test(String(raw)))return null;const d=new Date(raw);return Number.isFinite(d.getTime())?d.getTime():null}
+function gnReminderId(m){return String(m.id||((m.start_time||m.date||'')+'|'+(m.home_team?.name||'')+'|'+(m.away_team?.name||'')))}
+const gnOriginalMatchCard=matchCard;
+matchCard=function(m){let html=gnOriginalMatchCard(m);if(m.status==='scheduled'){const id=gnReminderId(m),time=gnMatchTime(m),saved=gnReminders.some(r=>r.id===id);const control=time?'<button type="button" class="reminder-btn" data-reminder="'+esc(encodeURIComponent(JSON.stringify({id,home:m.home_team?.name||'Local',away:m.away_team?.name||'Visitante',time,competition:m.competition||'Fútbol'})))+'" aria-pressed="'+(saved?'true':'false')+'">'+(saved?'✓ Recordatorio activado':'◷ Recordarme 15 min antes')+'</button>':'<button type="button" class="reminder-btn" disabled>◷ Hora por confirmar</button>';html=html.replace(/<\/article>$/,control+'</article>')}return html};
+async function gnToggleReminder(raw,button){let item;try{item=JSON.parse(decodeURIComponent(raw))}catch(e){return}const index=gnReminders.findIndex(r=>r.id===item.id);if(index>=0){gnReminders.splice(index,1);saveGNReminders();button.textContent='◷ Recordarme 15 min antes';button.setAttribute('aria-pressed','false');return}
+ if(!('Notification'in window)){alert('Este navegador no admite notificaciones.');return}
+ let permission=Notification.permission;if(permission==='default'){try{permission=await Notification.requestPermission()}catch(e){}}
+ if(permission!=='granted'){alert('No se han permitido las notificaciones. Puedes activarlas en los ajustes del navegador.');return}
+ gnReminders.push({...item,fired:false});saveGNReminders();button.textContent='✓ Recordatorio activado';button.setAttribute('aria-pressed','true');
+}
+function gnCheckReminders(){const now=Date.now();let changed=false;gnReminders.forEach(r=>{const target=Number(r.time)-15*60*1000;if(!r.fired&&target<=now&&target>now-90000){r.fired=true;changed=true;const title='Partido en 15 minutos';const body=r.home+' vs '+r.away;try{if('Notification'in window&&Notification.permission==='granted')new Notification(title,{body,tag:'gn-'+r.id})}catch(e){}const toast=$('#goalToast');if(toast){$('#goalToastText').textContent=body;toast.hidden=false;setTimeout(()=>{toast.hidden=true},7000)}}else if(!r.fired&&Number(r.time)<now-90000){r.fired=true;changed=true}});if(changed)saveGNReminders()}
+setInterval(gnCheckReminders,20000);gnCheckReminders();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-reminder]');if(b){e.preventDefault();e.stopPropagation();gnToggleReminder(b.dataset.reminder,b)}});
+function renderGlobalSearch(){return '<div class="section-head"><h2>Buscar en GOALNINETY</h2><span class="season">Equipos · Jugadores · Competiciones</span></div><p class="muted">Busca un club, un futbolista o una competición desde un único lugar.</p><div class="global-search"><input id="gnGlobalQuery" type="search" placeholder="Ej. Real Madrid, Lamine Yamal, Champions…" autocomplete="off"><button class="btn primary" id="gnGlobalSearchBtn">Buscar</button></div><div class="toolbar"><span class="muted">Búsquedas disponibles en los datos conectados.</span></div><div id="gnGlobalResults" class="search-results"><div class="empty"><div class="symbol">⌕</div><strong>¿Qué fútbol quieres encontrar?</strong>Escribe un nombre para empezar.</div></div>'}
+async function runGlobalSearch(){const input=$('#gnGlobalQuery'),host=$('#gnGlobalResults');if(!input||!host)return;const q=input.value.trim();if(q.length<2){host.innerHTML='<div class="notice">Escribe al menos dos caracteres.</div>';return}host.innerHTML='<div class="empty">Buscando en GOALNINETY…</div>';const norm=normalizeTeamName(q);const teams=standings.filter(r=>normalizeTeamName(r.team?.name||r.team_name||'').includes(norm)).slice(0,8);const competitions=[['laliga','LaLiga'],['premier','Premier League'],['bundesliga','Bundesliga'],['seriea','Serie A'],['ligue1','Ligue 1'],['champions','Champions League']].filter(x=>normalizeTeamName(x[1]).includes(norm));let players=[];try{const data=await request('/api/players?name='+encodeURIComponent(q));players=Array.isArray(data)?data.slice(0,8):[]}catch(e){}
+ let html='';if(teams.length)html+='<section><h3>Equipos</h3>'+teams.map(r=>'<button class="search-result" data-search-team="'+esc(r.team?.team_id||r.team_id||'')+'">'+teamCrest(r.team?.name||r.team_name||'Equipo','large')+'<span><strong>'+esc(r.team?.name||r.team_name||'Equipo')+'</strong><small>Consultar ficha, partidos y clasificación</small></span><span class="search-type">EQUIPO</span></button>').join('')+'</section>';
+ if(players.length)html+='<section><h3>Jugadores</h3>'+renderPlayerCards(players)+'</section>';
+ if(competitions.length)html+='<section><h3>Competiciones</h3>'+competitions.map(c=>'<button class="search-result" data-search-comp="'+c[0]+'"><span class="team-mark">90</span><span><strong>'+c[1]+'</strong><small>Consultar partidos en directo</small></span><span class="search-type">LIGA</span></button>').join('')+'</section>';
+ host.innerHTML=html||'<div class="empty"><div class="symbol">⌕</div><strong>No encontramos resultados</strong>Prueba con otro nombre o revisa la conexión de datos.</div>';bindPlayerCards()}
+document.addEventListener('click',e=>{const team=e.target.closest&&e.target.closest('[data-search-team]');if(team){showTeam(team.dataset.searchTeam);return}const comp=e.target.closest&&e.target.closest('[data-search-comp]');if(comp){try{localStorage.setItem('gn_live_competition',comp.dataset.searchComp)}catch(err){}showView('directo')}});
+async function renderHome(){
+ await loadStandings();
+ const results=await Promise.all([request('/api/matches?status=final').catch(()=>[]),request('/api/matches?status=scheduled').catch(()=>[]),request('/api/news').catch(()=>[]),request('/api/live?competition=laliga').catch(()=>[])]);
+ const unpack=x=>Array.isArray(x)?x:(x?.matches||[]);
+ const recent=unpack(results[0]).sort((a,b)=>String(b.start_time||b.date||'').localeCompare(String(a.start_time||a.date||''))).slice(0,3);
+ const next=unpack(results[1]).filter(m=>m.status==='scheduled').sort((a,b)=>String(a.start_time||a.date||'').localeCompare(String(b.start_time||b.date||''))).slice(0,4);
+ const headlines=unpack(results[2]).slice(0,3),live=unpack(results[3]).filter(m=>m.status==='in_progress');
+ const favs=Object.values(favorites.teams),top=[...standings].sort((a,b)=>(a.league_rank??99)-(b.league_rank??99)).slice(0,5);
+ const reminders=gnReminders.filter(r=>!r.fired).sort((a,b)=>a.time-b.time).slice(0,4);
+ const shortTable='<div class="table-wrap"><table class="home-short-table standings-clickable"><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>Pts</th></tr></thead><tbody>'+top.map((r,i)=>{const id=r.team?.team_id||r.team_id||'',name=r.team?.name||r.team_name||'Equipo';return '<tr data-team="'+esc(id)+'" role="button" tabindex="0"><td class="rank">'+esc(r.league_rank||i+1)+'</td><td><span class="team-cell">'+teamCrest(name)+'<span>'+esc(name)+'</span></span></td><td>'+esc(r.games_played)+'</td><td class="points">'+esc(r.points)+'</td></tr>'}).join('')+'</tbody></table></div>';
+ return '<div class="section-head"><h2>Tu portada de fútbol</h2><span class="season">GOALNINETY · 2026/27</span></div><section class="home-v2-hero"><div><span class="eyebrow">EL FÚTBOL, AL MINUTO</span><h2>Todo el fútbol.<br>En un solo lugar.</h2><p>Resultados, próximos encuentros y las noticias que importan.</p><div class="toolbar"><button class="btn primary" id="homeLive">Ver partidos en directo</button><button class="btn" id="homeSearch">⌕ Buscar fútbol</button></div></div><div class="home-v2-score"><b>'+live.length+'</b><small>PARTIDOS EN DIRECTO</small><small>'+favs.length+' EQUIPOS FAVORITOS</small></div></section><div class="home-v2-shortcuts"><button id="homeGoCalendar"><span>📅</span>Calendario</button><button id="homeGoResults"><span>⚽</span>Resultados</button><button id="homeGoTable"><span>🏆</span>Clasificación</button><button id="homeGoNews"><span>📰</span>Noticias</button></div>'+(live.length?'<section class="home-v2-section"><h3><i class="live-pulse"></i> Ahora mismo en directo</h3>'+renderMatches(live.slice(0,3),'No hay partidos en directo')+'</section>':'<section class="home-v2-section"><h3>En directo</h3><div class="empty">No hay partidos en juego ahora mismo.</div></section>')+'<section class="home-v2-section"><h3>Próximos partidos</h3>'+renderMatches(next,'No hay próximos partidos programados')+'</section><div class="home-grid"><section class="home-panel"><h3>Clasificación · Top 5</h3>'+shortTable+'<button class="btn" style="margin-top:10px" id="homeStandings">Ver clasificación completa</button></section><section class="home-panel"><h3>Últimos resultados</h3>'+renderMatches(recent,'Todavía no hay resultados recientes')+'</section></div><section class="home-v2-reminders"><strong>◷ Mis recordatorios</strong><p>'+(reminders.length?reminders.map(r=>esc(r.home+' vs '+r.away+' · '+new Date(r.time).toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))).join('<br>'):'Aún no tienes partidos recordados. Activa un recordatorio desde cualquier encuentro programado.')+'</p><button class="btn" id="homeGoCalendar">Abrir calendario</button></section>'+(headlines.length?'<section class="home-v2-section"><h3>Últimas noticias</h3><div class="home-news">'+headlines.map(n=>'<a href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer"><small>'+esc(n.source||'Fútbol')+'</small>'+esc(n.title)+'</a>').join('')+'</div><button class="btn" id="homeGoNews" style="margin-top:10px">Todas las noticias</button></section>':'<div class="notice">Las noticias destacadas no están disponibles en este momento.</div>')+'<p class="muted">Los datos se muestran únicamente cuando la fuente los facilita. Los recordatorios requieren que GOALNINETY esté abierta para comprobar la hora de aviso.</p>';
+}
+
 async function renderMyFootball(){
  const teams=Object.values(favorites.teams),players=Object.values(favorites.players);
  let grouped=[];
@@ -537,7 +602,8 @@ let list=Array.isArray(data)?data:(data.matches||[]);
 list.sort((a,b)=>{const da=a.start_time||a.date||'';const db=b.start_time||b.date||'';return view==='resultados'?String(db).localeCompare(String(da)):String(da).localeCompare(String(db))});
 $('#view').innerHTML='<div class="section-head"><h2>'+({resultados:'Últimos resultados',calendario:'Próximos partidos'}[view])+'</h2><span class="season">LaLiga 2026/27</span></div>'+renderMatches(list,view==='resultados'?'Todavía no hay resultados cargados':'No hay próximos partidos programados')+'<div class="toolbar"><button class="btn" id="refresh">Actualizar</button></div>';bindMatchCards();
 }
-else if(view==='inicio'){$('#view').innerHTML=await renderHome();const live=$('#homeLive');if(live)live.onclick=()=>showView('directo');const standingsButton=$('#homeStandings');if(standingsButton)standingsButton.onclick=()=>showView('clasificacion');const favButton=$('#homeFavorites');if(favButton)favButton.onclick=()=>showView('mi-futbol');const refreshHome=$('#homeRefresh');if(refreshHome)refreshHome.onclick=()=>{standings=[];showView('inicio')};bindMatchCards();}
+else if(view==='buscar'){$('#view').innerHTML=renderGlobalSearch();$('#gnGlobalSearchBtn').onclick=runGlobalSearch;$('#gnGlobalQuery').addEventListener('keydown',e=>{if(e.key==='Enter')runGlobalSearch()});$('#gnGlobalQuery').focus({preventScroll:true})}
+else if(view==='inicio'){$('#view').innerHTML=await renderHome();const searchHome=$('#homeSearch');if(searchHome)searchHome.onclick=()=>showView('buscar');const homeCal=$('#homeGoCalendar');if(homeCal)homeCal.onclick=()=>showView('calendario');const homeRes=$('#homeGoResults');if(homeRes)homeRes.onclick=()=>showView('resultados');const homeTable=$('#homeGoTable');if(homeTable)homeTable.onclick=()=>showView('clasificacion');const homeNews=$('#homeGoNews');if(homeNews)homeNews.onclick=()=>showView('noticias');const live=$('#homeLive');if(live)live.onclick=()=>showView('directo');const standingsButton=$('#homeStandings');if(standingsButton)standingsButton.onclick=()=>showView('clasificacion');const favButton=$('#homeFavorites');if(favButton)favButton.onclick=()=>showView('mi-futbol');const refreshHome=$('#homeRefresh');if(refreshHome)refreshHome.onclick=()=>{standings=[];showView('inicio')};bindMatchCards();}
 const more=$('#more');if(more)more.onclick=async()=>{more.disabled=true;try{await loadMatches();showView(view)}catch(e){showError('Partidos',e.message)}};const refresh=$('#refresh');if(refresh)refresh.onclick=async()=>{standings=[];matches=[];showView(view)};
 }catch(e){showError('Conexión pendiente',e.message);setStatus(false,'Error de conexión')}}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
