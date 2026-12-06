@@ -5,12 +5,14 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
-import android.content.Intent;
 import android.content.Context;
-import android.media.RingtoneManager;
+import android.content.Intent;
+import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -32,9 +34,10 @@ public class GoalMonitorService extends Service {
     private static final String KEY_SCORES = "live_scores_json";
     private static final String API = "https://goalninety-api.davidijoficial.workers.dev/api/live";
     private static final String STATUS_CHANNEL = "gn_monitor";
-    private static final String GOAL_CHANNEL = "gn_goals";
+    private static final String GOAL_CHANNEL = "gn_goals_whistle_v2";
     private ScheduledExecutorService executor;
     private NotificationManager manager;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     public void onCreate() {
@@ -61,12 +64,17 @@ public class GoalMonitorService extends Service {
             manager.createNotificationChannel(monitor);
 
             NotificationChannel goals = new NotificationChannel(
-                GOAL_CHANNEL, "GOALNINETY · Avisos de gol",
+                GOAL_CHANNEL, "GOALNINETY · Goles y silbato",
                 NotificationManager.IMPORTANCE_HIGH);
-            goals.setDescription("Avisos cuando marca uno de tus equipos favoritos.");
+            goals.setDescription("Avisos sonoros cuando marca cualquier equipo de Primera División.");
             goals.enableVibration(true);
-            Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-            goals.setSound(sound, Notification.AUDIO_ATTRIBUTES_DEFAULT);
+            Uri whistle = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.whistle);
+            AudioAttributes attributes = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+            goals.setSound(whistle, attributes);
+            goals.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             manager.createNotificationChannel(goals);
         }
     }
@@ -81,7 +89,7 @@ public class GoalMonitorService extends Service {
             : new Notification.Builder(this);
         return builder.setSmallIcon(R.drawable.ic_ball)
             .setContentTitle("GOALNINETY activo")
-            .setContentText("Vigilando los goles de tus equipos favoritos")
+            .setContentText("Vigilando los goles de Primera División")
             .setOngoing(true)
             .setContentIntent(pending)
             .build();
@@ -113,21 +121,18 @@ public class GoalMonitorService extends Service {
         android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         JSONObject previous = new JSONObject(prefs.getString(KEY_SCORES, "{}"));
         JSONObject current = new JSONObject();
-        JSONObject favoriteRoot = new JSONObject(prefs.getString(KEY_FAVORITES, "{}"));
-        JSONObject favoriteTeams = favoriteRoot.optJSONObject("teams");
-        if (favoriteTeams == null) favoriteTeams = new JSONObject();
 
         for (int i = 0; i < live.length(); i++) {
             JSONObject match = live.optJSONObject(i);
             if (match == null) continue;
             String id = match.optString("id", "");
-            if (id.isEmpty()) id = match.optString("date", "") + "_" + (match.optJSONObject("home_team") == null ? "" : match.optJSONObject("home_team").optString("name", "")) + "_" + (match.optJSONObject("away_team") == null ? "" : match.optJSONObject("away_team").optString("name", ""));
             JSONObject homeTeam = match.optJSONObject("home_team");
             JSONObject awayTeam = match.optJSONObject("away_team");
             if (homeTeam == null) homeTeam = new JSONObject();
             if (awayTeam == null) awayTeam = new JSONObject();
             String homeName = homeTeam.optString("name", "Local");
             String awayName = awayTeam.optString("name", "Visitante");
+            if (id.isEmpty()) id = match.optString("date", "") + "_" + homeName + "_" + awayName;
             int home = match.optInt("home_score", 0);
             int away = match.optInt("away_score", 0);
 
@@ -141,10 +146,8 @@ public class GoalMonitorService extends Service {
             JSONObject old = previous.optJSONObject(id);
             if (old != null) {
                 StringBuilder scored = new StringBuilder();
-                if (home > old.optInt("home", home) && isFavorite(favoriteTeams, homeName)) {
-                    scored.append(homeName);
-                }
-                if (away > old.optInt("away", away) && isFavorite(favoriteTeams, awayName)) {
+                if (home > old.optInt("home", home)) scored.append(homeName);
+                if (away > old.optInt("away", away)) {
                     if (scored.length() > 0) scored.append(" y ");
                     scored.append(awayName);
                 }
@@ -156,21 +159,10 @@ public class GoalMonitorService extends Service {
         prefs.edit().putString(KEY_SCORES, current.toString()).apply();
     }
 
-    private boolean isFavorite(JSONObject favorites, String teamName) {
-        String wanted = normalize(teamName);
-        java.util.Iterator<String> keys = favorites.keys();
-        while (keys.hasNext()) {
-            JSONObject item = favorites.optJSONObject(keys.next());
-            if (item != null && wanted.equals(normalize(item.optString("name", "")))) return true;
-        }
-        return false;
-    }
-
     private String normalize(String value) {
-        String clean = Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFD)
+        return Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFD)
             .replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT)
             .replaceAll("[^a-z0-9]+", " ").trim();
-        return clean;
     }
 
     private void postGoal(String message, int id) {
@@ -187,9 +179,14 @@ public class GoalMonitorService extends Service {
             .setStyle(new Notification.BigTextStyle().bigText(message))
             .setAutoCancel(true)
             .setContentIntent(pending)
-            .setDefaults(Notification.DEFAULT_ALL)
+            .setPriority(Notification.PRIORITY_MAX)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setDefaults(Notification.DEFAULT_VIBRATE)
+            .setTimeoutAfter(6500)
             .build();
         manager.notify(id, notification);
+        // Keep the popup brief even on devices that ignore notification timeout metadata.
+        handler.postDelayed(() -> manager.cancel(id), 6500);
     }
 
     @Override
