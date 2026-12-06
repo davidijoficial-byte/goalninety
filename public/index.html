@@ -496,7 +496,16 @@ async function loadMatchVideos(match){
   try{
    const comp=String(match.competition||'LaLiga').toLowerCase();
    const slug=comp.includes('premier')?'premier':comp.includes('bundes')?'bundesliga':comp.includes('serie')?'seriea':comp.includes('ligue')?'ligue1':comp.includes('champions')?'champions':'laliga';
-   const data=await request('/api/match-videos?id='+encodeURIComponent(match.id)+'&competition='+slug);
+   let data;
+   try{data=await request('/api/match-videos?id='+encodeURIComponent(match.id)+'&competition='+slug)}
+   catch(apiError){
+    const codes={laliga:'esp.1',premier:'eng.1',bundesliga:'ger.1',seriea:'ita.1',ligue1:'fra.1',champions:'uefa.champions'};
+    const upstream=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+(codes[slug]||'esp.1')+'/summary?event='+encodeURIComponent(match.id));
+    if(!upstream.ok)throw apiError;
+    const body=await upstream.json();
+    const raw=Array.isArray(body.videos)?body.videos:(Array.isArray(body.content?.videos)?body.content.videos:[]);
+    data={videos:raw.map(item=>({title:item.headline||item.title||item.description||'Vídeo del partido',description:item.description||'',url:item.links?.web?.href||item.links?.source?.href||item.links?.mobile?.href||item.url||'',thumbnail:item.thumbnail||item.images?.[0]?.url||item.image?.url||'',duration:item.duration||null})).filter(v=>(v.url||'').startsWith('https://')||(v.url||'').startsWith('http://'))};
+   }
    const videos=Array.isArray(data.videos)?data.videos:[];
    if(!videos.length){host.innerHTML='<div class="match-video-empty">Todavía no hay vídeos o resúmenes publicados para este partido. Esta sección se actualizará cuando ESPN los facilite.</div>';return}
    host.innerHTML='<div class="match-video-grid">'+videos.map(v=>{
