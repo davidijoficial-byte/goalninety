@@ -527,7 +527,18 @@ async function loadMatchVideos(match){
         const a=competitors.find(c=>c.homeAway==='away')?.team?.displayName||competitors[1]?.team?.displayName||'';
         return normalizeTeamName(h)===home&&normalizeTeamName(a)===away;
        });
-       if(event?.id)videos=await fromSummary(event.id);
+       if(event?.id){
+        videos=await fromSummary(event.id);
+        // ESPN suele publicar el enlace oficial de highlights en el scoreboard,
+        // aunque el endpoint summary no devuelva elementos en body.videos.
+        if(!videos.length){
+         const links=Array.isArray(event.links)?event.links:[];
+         const highlight=links.find(link=>(link.rel||[]).includes('highlights')&&/^https?:\/\//.test(link.href||''));
+         const summary=links.find(link=>(link.rel||[]).includes('summary')&&/^https?:\/\//.test(link.href||''));
+         const official=highlight||summary;
+         if(official)videos=[{title:highlight?'Resumen y mejores jugadas':'Resumen oficial del partido',description:'Contenido oficial disponible en ESPN',url:official.href,thumbnail:'',duration:null}];
+        }
+       }
       }
      }
     }catch(e){}
