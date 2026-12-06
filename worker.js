@@ -55,7 +55,6 @@ export default {
     if (request.method !== "GET") return json({ error: "Método no permitido" }, 405);
 
     const url = new URL(request.url);
-    // Keep health checks independent from the upstream API secret.
     if (url.pathname === "/api/health") return json({ ok: true, competition: "LaLiga EA SPORTS", season: SEASON });
     if (!env.API_NINJAS_KEY) return json({ error: "Falta configurar el secreto API_NINJAS_KEY en Cloudflare." }, 503);
 
@@ -68,12 +67,16 @@ export default {
       return api("/soccerclubs", params, env, "clubs-laliga-" + (team || "all"));
     }
     if (url.pathname === "/api/matches") {
-      // Free plan: default 50 matches per page; offset is allowed, limit is Premium-only.
       const offset = Math.max(0, Math.min(350, Number(url.searchParams.get("offset") || 0)));
       const team = url.searchParams.get("team");
+      const requestedStatus = url.searchParams.get("status");
+      const allowedStatuses = ["scheduled", "in_progress", "final", "postponed", "canceled", "suspended", "delayed"];
+      const status = allowedStatuses.includes(requestedStatus) ? requestedStatus : "";
       const params = { league: "laliga", season: SEASON, offset };
       if (team) params.team = team;
-      return api("/soccermatches", params, env, "matches-" + SEASON + "-" + (team || "all") + "-" + offset);
+      if (status) params.status = status;
+      const cacheKey = "matches-" + SEASON + "-" + (team || "all") + "-" + (status || "all") + "-" + offset;
+      return api("/soccermatches", params, env, cacheKey);
     }
     return json({ error: "Ruta no encontrada" }, 404);
   }
