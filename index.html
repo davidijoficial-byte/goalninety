@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07130e">
+<title>GOALNINETY — El fútbol, al minuto</title>
+<style>
+:root{color-scheme:dark;--bg:#07130e;--glass:rgba(8,20,15,.78);--line:rgba(255,255,255,.13);--muted:#a9b8ae;--green:#a6ff55;--white:#f4f8f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.pitch{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 30%,rgba(55,125,66,.42),transparent 58%),linear-gradient(135deg,#102c1c,#06110c 70%);overflow:hidden}
+.pitch:before{content:"";position:absolute;inset:4vh 5vw;border:2px solid rgba(255,255,255,.13);border-radius:3px;background:linear-gradient(90deg,transparent 49.8%,rgba(255,255,255,.12) 50%,transparent 50.2%)}
+.pitch:after{content:"";position:absolute;width:35vw;aspect-ratio:1;border:2px solid rgba(255,255,255,.12);border-radius:50%;left:32.5vw;top:calc(50% - 17.5vw)}
+.glow{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.24),rgba(0,0,0,.7))}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,5vw,64px);gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.11em;font-size:19px}.ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#07130e;font-size:18px;box-shadow:0 0 25px #a6ff5570}
+.tag{color:var(--muted);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+main{width:min(1120px,92vw);margin:3vh auto 60px}
+.hero{text-align:center;margin:38px 0 28px}.eyebrow{color:var(--green);font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(34px,6vw,66px);line-height:1.02;letter-spacing:-.055em;margin:12px 0}.hero p{color:#c3d0c7;margin:0}
+.panel{background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:24px;box-shadow:0 25px 80px #0008,inset 0 1px #ffffff18;overflow:hidden}
+.tabs{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line);overflow:auto}
+.tab{border:0;background:transparent;color:var(--muted);padding:12px 17px;border-radius:13px;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+.tab.active{background:#a6ff5520;color:var(--green);box-shadow:inset 0 0 0 1px #a6ff5540}
+.content{padding:clamp(18px,4vw,34px);min-height:330px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+h2{font-size:21px;margin:0;letter-spacing:-.03em}.season{color:var(--muted);font-size:12px}
+.notice{border:1px solid #a6ff5540;background:#a6ff550d;color:#d9e8dc;padding:14px 16px;border-radius:14px;margin:18px 0}
+.notice strong{color:var(--green)}
+.empty{padding:45px 18px;text-align:center;border:1px dashed #ffffff2a;border-radius:18px;color:var(--muted)}
+.empty .symbol{font-size:32px;margin-bottom:12px}.empty strong{display:block;color:var(--white);font-size:17px;margin-bottom:6px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #ffffff12;font-size:13px}th{color:var(--muted);font-weight:600}.team{font-weight:750}.muted{color:var(--muted)}
+footer{text-align:center;color:#8fa197;font-size:12px;padding:25px}
+@media(min-width:850px){main{margin-top:5vh}.hero{margin:55px 0 36px}.content{min-height:420px}}
+@media(prefers-reduced-motion:no-preference){.panel{animation:rise .65s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
+button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="pitch"></div><div class="glow"></div>
+<header><div class="brand"><span class="ball">90</span><span>GOALNINETY</span></div><div class="tag">El fútbol, al minuto</div></header>
+<main>
+<section class="hero"><div class="eyebrow">LaLiga EA SPORTS · Primera División</div><h1>Vive cada minuto.</h1><p>Todo lo que pasa en LaLiga, en un solo lugar.</p></section>
+<section class="panel" aria-label="Panel de LaLiga">
+<nav class="tabs" role="tablist" aria-label="Secciones">
+<button class="tab active" role="tab" aria-selected="true" data-view="inicio">Resumen</button>
+<button class="tab" role="tab" aria-selected="false" data-view="clasificacion">Clasificación</button>
+<button class="tab" role="tab" aria-selected="false" data-view="directo">En directo</button>
+<button class="tab" role="tab" aria-selected="false" data-view="calendario">Calendario</button>
+<button class="tab" role="tab" aria-selected="false" data-view="favoritos">Favoritos</button>
+</nav>
+<div class="content" id="view" role="tabpanel" aria-live="polite">
+<div class="section-head"><h2>Tu casa del fútbol</h2><span class="season">Temporada 2026/27</span></div>
+<div class="notice"><strong>GOALNINETY está en preparación.</strong> Esta primera versión contiene la interfaz. Estamos preparando la conexión de datos para ofrecer clasificación, resultados y minutos de partido verificados.</div>
+<div class="empty"><div class="symbol">⚽</div><strong>LaLiga, sin perderte nada</strong>En las próximas versiones tendrás marcadores, jornadas, estadísticas y avisos de tus equipos favoritos.</div>
+</div>
+</section>
+</main>
+<footer>GOALNINETY · Proyecto independiente · Datos deportivos pendientes de conexión</footer>
+<script>
+const views={
+inicio:['Tu casa del fútbol','<div class="notice"><strong>GOALNINETY está en preparación.</strong> Esta primera versión contiene la interfaz. Estamos preparando la conexión de datos para ofrecer clasificación, resultados y minutos de partido verificados.</div><div class="empty"><div class="symbol">⚽</div><strong>LaLiga, sin perderte nada</strong>En las próximas versiones tendrás marcadores, jornadas, estadísticas y avisos de tus equipos favoritos.</div>'],
+clasificacion:['Clasificación','<div class="empty"><div class="symbol">🏆</div><strong>Clasificación de LaLiga</strong>La tabla oficial aparecerá aquí cuando conectemos una fuente de datos verificada.</div>'],
+directo:['Partidos en directo','<div class="empty"><div class="symbol">🔴</div><strong>No hay datos en directo conectados</strong>No mostraremos marcadores ni minutos inventados. La conexión de resultados en vivo está pendiente.</div>'],
+calendario:['Calendario y resultados','<div class="empty"><div class="symbol">📅</div><strong>Jornadas de LaLiga</strong>Próximos encuentros y resultados anteriores se mostrarán aquí al conectar el calendario oficial.</div>'],
+favoritos:['Tus equipos favoritos','<div class="empty"><div class="symbol">☆</div><strong>Personaliza tus avisos</strong>En la siguiente fase podrás elegir equipos y activar avisos de inicio, goles y final de partido.</div>']
+};
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-selected',b===btn?'true':'false')});
+ const [title,body]=views[btn.dataset.view];document.getElementById('view').innerHTML='<div class="section-head"><h2>'+title+'</h2><span class="season">Temporada 2026/27</span></div>'+body;
+}));
+</script>
+</body></html>
