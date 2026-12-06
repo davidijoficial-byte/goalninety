@@ -66,8 +66,8 @@ export default {
       return api("/soccerclubs", { league: "laliga" }, env, "clubs-laliga");
     }
     if (url.pathname === "/api/matches") {
-      const offset = Math.max(0, Math.min(350, Number(url.searchParams.get("offset") || 0)));
-      return api("/soccermatches", { league: "laliga", season: SEASON, limit: 50, offset }, env, "matches-" + SEASON + "-" + offset);
+      // The free API plan does not allow the limit or offset parameters.
+      return api("/soccermatches", { league: "laliga", season: SEASON }, env, "matches-" + SEASON);
     }
     return json({ error: "Ruta no encontrada" }, 404);
   }
