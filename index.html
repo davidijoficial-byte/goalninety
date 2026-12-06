@@ -36,7 +36,7 @@ footer{text-align:center;color:#8fa197;font-size:11px;padding:22px}
 <main><section class="hero"><div class="eyebrow">LaLiga EA SPORTS · Primera División</div><h1>Vive cada minuto.</h1><p>Todo lo que pasa en LaLiga, en un solo lugar.</p></section>
 <section class="panel" aria-label="Panel de LaLiga">
 <nav class="tabs" role="tablist">
-<button class="tab active" data-view="inicio">Resumen</button><button class="tab" data-view="clasificacion">Clasificación</button><button class="tab" data-view="resultados">Resultados</button><button class="tab" data-view="calendario">Calendario</button><button class="tab" data-view="directo">En directo</button><button class="tab" data-view="equipos">Equipos</button>
+<button class="tab active" data-view="inicio">Resumen</button><button class="tab" data-view="clasificacion">Clasificación</button><button class="tab" data-view="resultados">Resultados</button><button class="tab" data-view="calendario">Calendario</button><button class="tab" data-view="directo">En directo</button><button class="tab" data-view="equipos">Equipos</button><button class="tab" data-view="estadisticas">Estadísticas</button><button class="tab" data-view="noticias">Noticias</button>
 </nav>
 <div class="content" id="view" aria-live="polite"><div class="section-head"><h2>Tu casa del fútbol</h2><span class="season">Temporada 2026/27</span></div>
 <div class="notice"><strong>GOALNINETY está listo para conectar los datos.</strong> La web ya tiene preparadas las secciones de clasificación, resultados y calendario. Falta configurar el servidor seguro y la clave del proveedor.</div>
@@ -67,7 +67,23 @@ async function request(path){if(!apiBase)throw new Error('Configura primero la d
 async function loadStandings(){if(!standings.length)standings=await request('/api/standings');return standings}
 async function loadMatches(reset=false,teamId=''){if(reset){matches=[];matchOffset=0}const data=await request('/api/matches?offset='+matchOffset+(teamId?'&team='+encodeURIComponent(teamId):''));const rows=Array.isArray(data)?data:(data.matches||[]);matches.push(...rows);matchOffset+=rows.length;return rows}
 async function loadClubs(){if(!clubs.length)clubs=await request('/api/clubs');return clubs}
-function teamCards(){const rows=[...standings].sort((a,b)=>(a.league_rank??99)-(b.league_rank??99));return '<div class="team-grid">'+rows.map(r=>{const t=r.team||{};const club=clubs.find(c=>c.team_id===t.team_id)||{};return '<button class="team-card" data-team="'+esc(t.team_id||'')+'">'+teamCrest(t.name||'Equipo','large')+'<span><strong>'+esc(t.name||'Equipo')+'</strong><small>'+esc(club.city||'LaLiga EA SPORTS')+'</small></span></button>'}).join('')+'</div>'}
+function teamCards(){const rows=[...standings].sort((a,b)=>(a.league_rank??99)-(b.league_rank??99));return '<div class="field"><label for="teamSearch">Buscar equipo</label><input id="teamSearch" type="search" placeholder="Escribe el nombre de un club…"></div><div class="team-grid" id="teamGrid">'+rows.map(r=>{const t=r.team||{};const club=clubs.find(c=>c.team_id===t.team_id)||{};return '<button class="team-card" data-team="'+esc(t.team_id||'')+'" data-name="'+esc(t.name||'')+'">'+teamCrest(t.name||'Equipo','large')+'<span><strong>'+esc(t.name||'Equipo')+'</strong><small>'+esc(club.city||'LaLiga EA SPORTS')+'</small></span></button>'}).join('')+'</div>'}
+function renderStats(){
+const rows=[...standings];
+const leaders=(title,field,desc,ascending=false)=>{
+const sorted=[...rows].sort((a,b)=>{
+const av=Number(a[field]??0),bv=Number(b[field]??0);
+return ascending?av-bv:bv-av;
+});
+return '<section style="margin:18px 0"><div class="section-head"><h2>'+title+'</h2><span class="season">'+desc+'</span></div><div class="matches">'+sorted.slice(0,5).map((r,i)=>'<div class="match" style="grid-template-columns:34px 1fr auto"><strong class="points">#'+(i+1)+'</strong><div class="club">'+teamCrest(r.team?.name||'Equipo')+'<span>'+esc(r.team?.name||'Equipo')+'</span></div><strong class="points">'+esc(r[field]??'—')+'</strong></div>').join('')+'</div></section>';
+};
+return '<div class="section-head"><h2>Estadísticas de LaLiga</h2><span class="season">Temporada 2026/27</span></div>'+leaders('Más puntos','points','Puntos')+leaders('Más victorias','wins','Victorias')+leaders('Mejores defensas','goals_against','Goles encajados',true)+leaders('Más goles a favor','goals_for','Goles marcados')+'<div class="notice">Los rankings de equipos se calculan con la clasificación oficial. La fuente conectada no ofrece estadísticas individuales de goles de jugadores, por lo que no mostraremos un máximo goleador inventado.</div>';
+}
+async function showNews(){
+$('#view').innerHTML='<div class="section-head"><h2>Noticias de fútbol</h2><span class="season">Actualidad · España</span></div><div class="empty">Cargando noticias…</div>';
+const data=await request('/api/news');const items=Array.isArray(data)?data:[];
+$('#view').innerHTML='<div class="section-head"><h2>Noticias de fútbol</h2><span class="season">Actualidad · España</span></div>'+(items.length?'<div class="matches">'+items.map(n=>'<article class="team-profile"><div class="muted">'+esc(n.source||'Fuente externa')+(n.published?' · '+esc(new Date(n.published).toLocaleString('es-ES')):'')+'</div><h2 style="font-size:17px;margin:9px 0"><a href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer" style="color:var(--white);text-decoration:none">'+esc(n.title)+'</a></h2><a class="muted" href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a></article>').join('')+'</div>':'<div class="empty"><strong>No hay noticias disponibles</strong>La fuente externa no ha devuelto artículos en este momento.</div>')+'<p class="muted">Titulares agregados desde Google News. Cada artículo se abre en su medio original.</p>';
+}
 async function showTeam(teamId){try{
 const row=standings.find(r=>String(r.team?.team_id)===String(teamId));
 const club=clubs.find(c=>String(c.team_id)===String(teamId))||await request('/api/clubs?team='+encodeURIComponent(teamId)).then(x=>Array.isArray(x)?x[0]:x);
@@ -95,7 +111,9 @@ let currentView='inicio';
 async function showView(view){currentView=view;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('#view').innerHTML='<div class="section-head"><h2>Cargando datos…</h2><span class="season">Temporada 2026/27</span></div><div class="empty">Consultando la fuente de datos…</div>';
 try{
 if(view==='clasificacion'){await loadStandings();$('#view').innerHTML='<div class="section-head"><h2>Clasificación</h2><span class="season">LaLiga 2026/27</span></div>'+renderTable()+'<p class="muted">Orden oficial proporcionado por la fuente de datos.</p>'}
-else if(view==='equipos'){await loadStandings();await loadClubs();$('#view').innerHTML='<div class="section-head"><h2>Los 20 equipos</h2><span class="season">LaLiga 2026/27</span></div>'+teamCards()+'<p class="muted">Selecciona un equipo para consultar su ficha, estadio, clasificación y partidos.</p>';document.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>showTeam(b.dataset.team))}
+else if(view==='equipos'){await loadStandings();await loadClubs();$('#view').innerHTML='<div class="section-head"><h2>Los 20 equipos</h2><span class="season">LaLiga 2026/27</span></div>'+teamCards()+'<p class="muted">Selecciona un equipo para consultar su ficha, estadio, clasificación y partidos.</p>';document.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>showTeam(b.dataset.team));$('#teamSearch').addEventListener('input',e=>{const q=normalizeTeamName(e.target.value);document.querySelectorAll('[data-team]').forEach(card=>card.hidden=!normalizeTeamName(card.dataset.name).includes(q))})}
+else if(view==='estadisticas'){await loadStandings();$('#view').innerHTML=renderStats()}
+else if(view==='noticias'){await showNews()}
 else if(view==='resultados'||view==='calendario'||view==='directo'){
 const status=view==='resultados'?'final':view==='calendario'?'scheduled':'in_progress';
 const data=await request('/api/matches?status='+status);
