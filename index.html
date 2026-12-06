@@ -255,11 +255,15 @@ else if(view==='noticias'){
  const refreshNews=$('#refreshNews');if(refreshNews)refreshNews.onclick=()=>showView('noticias');
 }
 else if(view==='directo'){
-const data=await request('/api/live');
+const choices=[['laliga','LaLiga'],['premier','Premier League'],['bundesliga','Bundesliga'],['seriea','Serie A'],['ligue1','Ligue 1'],['champions','Champions League']];
+const selected=localStorage.getItem('gn_live_competition')||'laliga';
+const data=await request('/api/live?competition='+encodeURIComponent(selected));
 const list=Array.isArray(data)?data:[];
 const liveCount=list.length;
-$('#view').innerHTML='<div class="section-head"><h2>En directo</h2><span class="season">LaLiga · ESPN</span></div><div class="toolbar"><span class="status"><i class="live-pulse"></i> '+(liveCount?liveCount+' PARTIDO'+(liveCount===1?'':'S')+' EN JUEGO':'SIN PARTIDOS EN JUEGO')+'</span><span class="muted" style="font-size:11px">Actualización automática · 30 s</span></div><div id="liveMatches">'+renderMatches(list,'Ahora mismo no hay partidos de LaLiga en juego')+'</div><div class="toolbar"><button class="btn" id="refresh">↻ Actualizar ahora</button></div>';
-liveTimer=setInterval(async()=>{if(currentView!=='directo')return;try{const fresh=await request('/api/live');const rows=Array.isArray(fresh)?fresh:[];const host=$('#liveMatches');if(host)host.innerHTML=renderMatches(rows,'Ahora mismo no hay partidos de LaLiga en juego');const status=document.querySelector('#view .status');if(status)status.innerHTML='<i class="live-pulse"></i> '+(rows.length?rows.length+' PARTIDO'+(rows.length===1?'':'S')+' EN JUEGO':'SIN PARTIDOS EN JUEGO')}catch(e){}},30000);
+$('#view').innerHTML='<div class="section-head"><h2>En directo</h2><span class="season">Marcadores en vivo</span></div><div class="toolbar"><label for="liveCompetition">Competición</label><select class="btn" id="liveCompetition">'+choices.map(([v,n])=>'<option value="'+v+'" '+(v===selected?'selected':'')+'>'+n+'</option>').join('')+'</select><span class="status"><i class="live-pulse"></i> '+(liveCount?liveCount+' PARTIDO'+(liveCount===1?'':'S')+' EN JUEGO':'SIN PARTIDOS EN JUEGO')+'</span><span class="muted" style="font-size:11px">Actualización automática · 30 s</span></div><div id="liveMatches">'+renderMatches(list,'Ahora mismo no hay partidos en juego en esta competición')+'</div><div class="toolbar"><button class="btn" id="refresh">↻ Actualizar ahora</button></div>';
+$('#liveCompetition').onchange=e=>{localStorage.setItem('gn_live_competition',e.target.value);showView('directo')};
+$('#refresh').onclick=()=>showView('directo');
+liveTimer=setInterval(async()=>{if(currentView!=='directo')return;try{const comp=localStorage.getItem('gn_live_competition')||'laliga';const fresh=await request('/api/live?competition='+encodeURIComponent(comp));const rows=Array.isArray(fresh)?fresh:[];const host=$('#liveMatches');if(host)host.innerHTML=renderMatches(rows,'Ahora mismo no hay partidos en juego en esta competición');const status=document.querySelector('#view .status');if(status)status.innerHTML='<i class="live-pulse"></i> '+(rows.length?rows.length+' PARTIDO'+(rows.length===1?'':'S')+' EN JUEGO':'SIN PARTIDOS EN JUEGO')}catch(e){}},30000);
 }
 else if(view==='resultados'||view==='calendario'){
 const status=view==='resultados'?'final':'scheduled';
