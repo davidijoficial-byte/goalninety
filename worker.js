@@ -56,6 +56,42 @@ export default {
 
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return json({ ok: true, competition: "LaLiga EA SPORTS", season: SEASON });
+    if (url.pathname === "/api/live") {
+      const cache = caches.default;
+      const cacheKey = new Request("https://goalninety-cache.invalid/espn-laliga-live");
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+      try {
+        const upstream = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard", {
+          headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)", "accept": "application/json" },
+          cf: { cacheTtl: 20, cacheEverything: true }
+        });
+        if (!upstream.ok) return json({ error: "ESPN no está disponible temporalmente.", provider_status: upstream.status }, 502);
+        const body = await upstream.json();
+        const events = (body.events || []).map(event => {
+          const competition = (event.competitions || [])[0] || {};
+          const status = competition.status || event.status || {};
+          const competitors = competition.competitors || [];
+          const home = competitors.find(team => team.homeAway === "home") || competitors[0] || {};
+          const away = competitors.find(team => team.homeAway === "away") || competitors[1] || {};
+          return {
+            status: status.type && status.type.state === "in" ? "in_progress" : (status.type && status.type.state) || "scheduled",
+            clock: status.displayClock || status.type && (status.type.shortDetail || status.type.detail) || "",
+            home_score: home.score == null ? null : Number(home.score),
+            away_score: away.score == null ? null : Number(away.score),
+            home_team: { name: home.team && (home.team.displayName || home.team.name) || "Local" },
+            away_team: { name: away.team && (away.team.displayName || away.team.name) || "Visitante" },
+            date: event.date || competition.date || "",
+            venue: competition.venue && { name: competition.venue.fullName || "" }
+          };
+        }).filter(match => match.status === "in_progress");
+        const response = json(events, 200, { "cache-control": "public, max-age=20" });
+        await cache.put(cacheKey, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "No se pudieron consultar los marcadores en directo.", detail: String(error && error.message || error).slice(0, 180) }, 502);
+      }
+    }
     if (url.pathname === "/api/news") {
       const cache = caches.default;
       const cacheKey = new Request("https://goalninety-cache.invalid/news-laliga-es");
