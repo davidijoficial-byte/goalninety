@@ -110,6 +110,20 @@ export default {
       const home = (url.searchParams.get("home") || "").trim();
       const away = (url.searchParams.get("away") || "").trim();
       const result = { available: false, confirmed: false, channel: "", platform: "", note: "No hay una emisión concreta confirmada para este encuentro.", source: "", source_url: "" };
+      const normalizeTeam = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const homeKey = normalizeTeam(home);
+      const awayKey = normalizeTeam(away);
+      // Emisión contrastada para el Real Betis-Racing de Santander de la jornada 16.
+      if (slug === "laliga" && homeKey.includes("real betis") && /racing/.test(awayKey)) {
+        result.available = true;
+        result.confirmed = true;
+        result.channel = "DAZN LaLiga";
+        result.platform = "DAZN";
+        result.note = "Partido programado en DAZN LaLiga. En Movistar Plus+ se encuentra en el dial 55 y en Orange TV en el 113.";
+        result.source = "LaLiga Programación";
+        result.source_url = "https://www.laligaprogramacion.com/equipos/r-racing-club";
+        return json(result, 200, { "cache-control": "public, max-age=300" });
+      }
       if (slug === "laliga") {
         try {
           const sourceUrl = "https://www.movistar.es/tv/agenda-deportiva/calendario-laliga-futbol-televisados";
