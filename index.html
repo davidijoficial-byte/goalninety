@@ -370,7 +370,8 @@ body[data-gn-density="compact"] .content{padding:14px}
 <div class="toolbar"><button class="btn primary" id="saveUrl">Guardar conexión</button><button class="btn" id="testUrl">Comprobar conexión</button><span class="status" id="connection"><i class="dot"></i> Sin configurar</span></div>
 </details>
 </section></main><div id="goalToast" class="goal-toast" role="status" aria-live="assertive" hidden><span class="goal-ball">⚽</span><span><strong>¡GOOOL!</strong><small id="goalToastText"></small></span></div><footer>GOALNINETY · Proyecto independiente · Datos de API Ninjas · No afiliado a LaLiga</footer>
-<script>
+<script>var GN_UI_PREFS_KEY='gn_ui_preferences_v1';var gnUiPrefs={theme:'green',density:'comfortable',tv:false};try{gnUiPrefs=Object.assign(gnUiPrefs,JSON.parse(localStorage.getItem(GN_UI_PREFS_KEY)||'{}'))}catch(e){}
+
 const $=s=>document.querySelector(s);
 window.addEventListener('error',function(event){try{const host=document.querySelector('#liveTicker');if(host)host.innerHTML='<div class="ticker-inner"><span class="ticker-caption">GOALNINETY</span><span class="ticker-empty">Error al iniciar la app: '+String(event.message||'fallo de JavaScript').slice(0,140)+'</span></div>'}catch(e){}});
 const DEFAULT_API_BASE='https://goalninety-api.davidijoficial.workers.dev';
@@ -626,9 +627,7 @@ const more=$('#more');if(more)more.onclick=async()=>{more.disabled=true;try{awai
 }catch(e){showError('Conexión pendiente',e.message);setStatus(false,'Error de conexión')}}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 /* Preferencias persistentes y navegación accesible para Android TV */
-const GN_UI_PREFS_KEY='gn_ui_preferences_v1';
-let gnUiPrefs={theme:'green',density:'comfortable',tv:false};
-try{gnUiPrefs={...gnUiPrefs,...JSON.parse(localStorage.getItem(GN_UI_PREFS_KEY)||'{}')}}catch(e){}
+
 function applyGnUiPrefs(){document.body.dataset.gnTheme=gnUiPrefs.theme||'green';document.body.dataset.gnDensity=gnUiPrefs.density||'comfortable';document.body.classList.toggle('tv-mode',!!gnUiPrefs.tv);const b=$('#tvModeToggle');if(b){b.setAttribute('aria-pressed',String(!!gnUiPrefs.tv));b.textContent=gnUiPrefs.tv?'▣ Modo TV activado':'▣ Modo TV'} }
 function saveGnUiPrefs(){try{localStorage.setItem(GN_UI_PREFS_KEY,JSON.stringify(gnUiPrefs))}catch(e){}applyGnUiPrefs()}
 function bindGnUiSettings(){const theme=$('#gnTheme'),density=$('#gnDensity'),tv=$('#gnEnableTv');if(theme){theme.value=gnUiPrefs.theme||'green';theme.onchange=()=>{gnUiPrefs.theme=theme.value;saveGnUiPrefs()}}if(density){density.value=gnUiPrefs.density||'comfortable';density.onchange=()=>{gnUiPrefs.density=density.value;saveGnUiPrefs()}}if(tv)tv.onclick=()=>{gnUiPrefs.tv=true;saveGnUiPrefs();$('#tvModeToggle')?.focus()}}
