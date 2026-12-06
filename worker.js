@@ -63,11 +63,17 @@ export default {
       return api("/soccerstandings", { league: "laliga", season: SEASON }, env, "standings-" + SEASON);
     }
     if (url.pathname === "/api/clubs") {
-      return api("/soccerclubs", { league: "laliga" }, env, "clubs-laliga");
+      const team = url.searchParams.get("team");
+      const params = team ? { league: "laliga", team } : { league: "laliga" };
+      return api("/soccerclubs", params, env, "clubs-laliga-" + (team || "all"));
     }
     if (url.pathname === "/api/matches") {
-      // The free API plan does not allow the limit or offset parameters.
-      return api("/soccermatches", { league: "laliga", season: SEASON }, env, "matches-" + SEASON);
+      // Free plan: default 50 matches per page; offset is allowed, limit is Premium-only.
+      const offset = Math.max(0, Math.min(350, Number(url.searchParams.get("offset") || 0)));
+      const team = url.searchParams.get("team");
+      const params = { league: "laliga", season: SEASON, offset };
+      if (team) params.team = team;
+      return api("/soccermatches", params, env, "matches-" + SEASON + "-" + (team || "all") + "-" + offset);
     }
     return json({ error: "Ruta no encontrada" }, 404);
   }
