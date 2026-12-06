@@ -602,8 +602,11 @@ async function loadBroadcastInfo(match){
  const home=match?.home_team?.name||"";
  const away=match?.away_team?.name||"";
  try{
-  const path="/api/broadcast?competition="+encodeURIComponent(broadcastCompetitionSlug(match))+"&home="+encodeURIComponent(home)+"&away="+encodeURIComponent(away);
-  const data=await request(path);
+  const path="/api/broadcast?competition="+encodeURIComponent(broadcastCompetitionSlug(match))+"&home="+encodeURIComponent(home)+"&away="+encodeURIComponent(away)+"&_="+Date.now();
+  // La programación se consulta siempre al Worker oficial y sin caché del navegador.
+  const response=await fetch(DEFAULT_API_BASE+path,{cache:"no-store",headers:{"cache-control":"no-cache"}});
+  if(!response.ok)throw new Error("Error HTTP "+response.status);
+  const data=await response.json();
   const panel=document.getElementById("broadcastPanel");
   if(!panel)return;
   const title=data.confirmed?(data.channel||data.platform):(data.available?(data.platform||data.channel):"Sin emisión confirmada");
