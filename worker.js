@@ -271,6 +271,33 @@ export default {
       const key = "players-laliga-" + [team, name.toLowerCase(), playerId, position].join("-");
       return api("/soccerplayers", params, env, key);
     }
+    if (url.pathname === "/api/match-videos") {
+      const id = (url.searchParams.get("id") || "").trim();
+      const competitions = { laliga: "esp.1", premier: "eng.1", bundesliga: "ger.1", seriea: "ita.1", ligue1: "fra.1", champions: "uefa.champions" };
+      const code = competitions[url.searchParams.get("competition") || "laliga"] || competitions.laliga;
+      if (!/^\d{1,20}$/.test(id)) return json({ error: "Identificador de partido no válido." }, 400);
+      const cache = caches.default;
+      const key = new Request("https://goalninety-cache.invalid/match-videos-" + code + "-" + id);
+      const cached = await cache.match(key);
+      if (cached) return cached;
+      try {
+        const upstream = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/summary?event=" + encodeURIComponent(id), { headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)", "accept": "application/json" }, cf: { cacheTtl: 300, cacheEverything: true } });
+        if (!upstream.ok) return json({ error: "Los vídeos del encuentro no están disponibles.", provider_status: upstream.status }, 502);
+        const body = await upstream.json();
+        const raw = Array.isArray(body.videos) ? body.videos : (Array.isArray(body.content?.videos) ? body.content.videos : []);
+        const videos = raw.map(item => {
+          const links = item.links || {};
+          const href = links.web?.href || links.source?.href || links.mobile?.href || item.url || "";
+          const thumb = item.thumbnail || item.images?.[0]?.url || item.image?.url || "";
+          return { id: String(item.id || ""), title: String(item.headline || item.title || item.description || "Vídeo del partido").slice(0, 180), description: String(item.description || item.caption || "").slice(0, 300), url: href, thumbnail: thumb, duration: item.duration || null, published: item.published || item.date || null };
+        }).filter(item => item.url.startsWith("https://") || item.url.startsWith("http://"));
+        const response = json({ available: videos.length > 0, videos }, 200, { "cache-control": "public, max-age=300" });
+        await cache.put(key, response.clone());
+        return response;
+      } catch (error) {
+        return json({ error: "No se pudieron consultar los vídeos del partido.", detail: String(error && error.message || error).slice(0, 160) }, 502);
+      }
+    }
     if (url.pathname === "/api/match-stats") {
       const id = (url.searchParams.get("id") || "").trim();
       const competitions = { laliga: "esp.1", premier: "eng.1", bundesliga: "ger.1", seriea: "ita.1", ligue1: "fra.1", champions: "uefa.champions" };
