@@ -137,7 +137,7 @@ export default {
         // Respaldo: calendario oficial de LALIGA, que publica el operador por encuentro.
         if (!result.confirmed) {
           try {
-            const officialUrl = "https://iaas-public-front-pro.laliga.com/clubes/r-racing-club/proximos-partidos";
+            const officialUrl = "https://www.laligaprogramacion.com/equipos/r-racing-club";
             const official = await fetch(officialUrl, {
               headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)", "accept": "text/html" },
               cf: { cacheTtl: 900, cacheEverything: true }
@@ -170,7 +170,7 @@ export default {
                   result.channel = "DAZN LaLiga";
                   result.platform = "DAZN";
                   result.note = "Operador indicado para este encuentro en el calendario oficial de LALIGA.";
-                  result.source = "Calendario oficial de LALIGA";
+                  result.source = "LaLiga Programación";
                   result.source_url = officialUrl;
                 } else if (/Movistar\s*LALIGA/i.test(snippet)) {
                   result.available = true;
@@ -178,7 +178,7 @@ export default {
                   result.channel = "Movistar LALIGA";
                   result.platform = "Movistar Plus+";
                   result.note = "Operador indicado para este encuentro en el calendario oficial de LALIGA.";
-                  result.source = "Calendario oficial de LALIGA";
+                  result.source = "LaLiga Programación";
                   result.source_url = officialUrl;
                 }
               }
