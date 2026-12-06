@@ -62,8 +62,10 @@ export default {
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
       const feeds = [
-        "https://www.bing.com/news/search?q=" + encodeURIComponent("LaLiga fútbol España") + "&format=rss&setmkt=es-ES",
-        "https://news.google.com/rss/search?q=" + encodeURIComponent("LaLiga fútbol España") + "&hl=es&gl=ES&ceid=ES:es"
+        "https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/",
+        "https://e00-marca.uecdn.es/rss/futbol/primera-division.xml",
+        "https://feeds.footballco.com/goal/feed/q2kz6pljdf9xr2hi",
+        "https://www.marca.com/rss/googlenews/portada.xml"
       ];
       const decode = value => value
         .replace(/<!\[CDATA\[|\]\]>/g, "")
