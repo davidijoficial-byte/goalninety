@@ -651,7 +651,6 @@ document.addEventListener('keydown',e=>{if(!document.body.classList.contains('tv
 document.addEventListener('keydown',e=>{if(!document.body.classList.contains('tv-mode'))return;if(e.key==='Escape'||e.key==='Backspace'){if(currentView==='detalle-partido'){e.preventDefault();showView(detailReturnView)}else if(currentView!=='inicio'){e.preventDefault();showView('inicio')}}});
 document.addEventListener('DOMContentLoaded',bindAlertPreferences);
 applyPremiumPreferences();
-applyGnUiPrefs();
 startLiveTicker();
 showView('inicio');
 
