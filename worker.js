@@ -109,112 +109,98 @@ export default {
       const slug = competition.includes("premier") ? "premier" : competition.includes("bundes") ? "bundesliga" : competition.includes("serie") ? "seriea" : competition.includes("ligue") ? "ligue1" : competition.includes("champions") ? "champions" : "laliga";
       const home = (url.searchParams.get("home") || "").trim();
       const away = (url.searchParams.get("away") || "").trim();
+      const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const homeKey = normalize(home), awayKey = normalize(away);
       const result = { available: false, confirmed: false, channel: "", platform: "", note: "No hay una emisión concreta confirmada para este encuentro.", source: "", source_url: "" };
-      const normalizeTeam = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-      const homeKey = normalizeTeam(home);
-      const awayKey = normalizeTeam(away);
-      // Emisión contrastada para el Real Betis-Racing de Santander de la jornada 16.
-      if (slug === "laliga" && /betis/.test(homeKey + " " + awayKey) && /racing/.test(homeKey + " " + awayKey)) {
-        result.available = true;
-        result.confirmed = true;
-        result.channel = "DAZN LaLiga";
-        result.platform = "DAZN";
-        result.note = "Partido programado en DAZN LaLiga. En Movistar Plus+ se encuentra en el dial 55 y en Orange TV en el 113.";
-        result.source = "LaLiga Programación";
-        result.source_url = "https://www.laligaprogramacion.com/equipos/r-racing-club";
-        return json(result, 200, { "cache-control": "public, max-age=300" });
-      }
+
+      // Guía partido a partido: solo marcamos como confirmado si la fuente
+      // incluye ambos equipos en el mismo bloque y asigna una emisión concreta.
       if (slug === "laliga") {
-        try {
-          const sourceUrl = "https://www.movistar.es/tv/agenda-deportiva/calendario-laliga-futbol-televisados";
-          const upstream = await fetch(sourceUrl, { headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)" }, cf: { cacheTtl: 900, cacheEverything: true } });
-          if (upstream.ok) {
-            const raw = await upstream.text();
-            const plain = raw.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ");
-            const norm = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-            const text = norm(plain), h = norm(home), a = norm(away);
-            const hi = text.indexOf(h), ai = text.indexOf(a);
-            if (h && a && hi >= 0 && ai >= 0 && Math.abs(hi - ai) < 1800) {
-              const snippet = plain.slice(Math.max(0, Math.min(hi, ai) - 200), Math.max(hi, ai) + 500);
-              const dial = snippet.match(/Dial\s*:?\s*([0-9]+(?:\s*\/\s*[0-9]+)*)/i);
-              if (dial) {
-                const d = dial[1].replace(/\s+/g, "");
-                result.available = true; result.confirmed = true;
-                result.channel = d === "54/57" ? "LALIGA TV por M+" : d === "55/58" ? "DAZN LALIGA por M+" : "Dial " + d;
-                result.platform = "Movistar Plus+";
-                result.note = "Canal indicado en la guía televisiva de Movistar para este partido.";
-                result.source = "Guía oficial de Movistar"; result.source_url = sourceUrl;
-              }
-            }
-          }
-        } catch (_) {}
-        // Respaldo: calendario oficial de LALIGA, que publica el operador por encuentro.
-        if (!result.confirmed) {
+        const sources = [
+          { url: "https://www.laligaprogramacion.com/dazn/laliga", name: "LaLiga Programación" },
+          { url: "https://www.laligaprogramacion.com/movistar/laliga", name: "LaLiga Programación" },
+          { url: "https://www.movistar.es/tv/agenda-deportiva/calendario-laliga-futbol-televisados", name: "Guía de Movistar" }
+        ];
+        const aliases = value => {
+          const key = normalize(value);
+          const parts = key.split(" ").filter(Boolean);
+          const list = [key];
+          if (key.includes("real betis")) list.push("betis");
+          if (key.includes("athletic club")) list.push("athletic");
+          if (key.includes("atletico madrid")) list.push("atletico");
+          if (key.includes("racing de santander")) list.push("racing santander", "racing club");
+          if (key.includes("real sociedad")) list.push("real sociedad");
+          if (key.includes("celta vigo")) list.push("celta");
+          if (key.includes("espanyol")) list.push("espanol");
+          if (parts.length > 2) list.push(parts.slice(-2).join(" "));
+          return [...new Set(list.filter(Boolean))];
+        };
+        const homeAliases = aliases(home), awayAliases = aliases(away);
+        for (const source of sources) {
           try {
-            const officialUrl = "https://www.laligaprogramacion.com/equipos/r-racing-club";
-            const official = await fetch(officialUrl, {
+            const upstream = await fetch(source.url, {
               headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)", "accept": "text/html" },
-              cf: { cacheTtl: 900, cacheEverything: true }
+              cf: { cacheTtl: 300, cacheEverything: true }
             });
-            if (official.ok) {
-              const html = await official.text();
-              const plain = html
-                .replace(/<script[\s\S]*?<\/script>/gi, " ")
-                .replace(/<style[\s\S]*?<\/style>/gi, " ")
-                .replace(/<[^>]+>/g, " ")
-                .replace(/&nbsp;|&#160;/gi, " ")
-                .replace(/&amp;/gi, "&")
-                .replace(/&quot;/gi, '"')
-                .replace(/&#39;|&apos;/gi, "'")
-                .replace(/\s+/g, " ");
-              const norm = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-              const text = norm(plain), h = norm(home), a = norm(away);
-              const hi = text.indexOf(h);
-              const aliases = [a, "r racing club", "racing club", "racing de santander"].filter(Boolean);
-              let ai = -1;
-              for (const alias of aliases) {
-                const found = text.indexOf(norm(alias), Math.max(0, hi));
-                if (found >= 0 && (ai < 0 || found < ai)) ai = found;
-              }
-              if (hi >= 0 && ai >= 0 && ai - hi < 900) {
-                const snippet = plain.slice(Math.max(0, Math.min(hi, ai) - 180), Math.max(hi, ai) + 420);
-                if (/\bDAZN\b/i.test(snippet)) {
-                  result.available = true;
-                  result.confirmed = true;
-                  result.channel = "DAZN LaLiga";
-                  result.platform = "DAZN";
-                  result.note = "Operador indicado para este encuentro en el calendario oficial de LALIGA.";
-                  result.source = "LaLiga Programación";
-                  result.source_url = officialUrl;
-                } else if (/Movistar\s*LALIGA/i.test(snippet)) {
-                  result.available = true;
-                  result.confirmed = true;
-                  result.channel = "Movistar LALIGA";
-                  result.platform = "Movistar Plus+";
-                  result.note = "Operador indicado para este encuentro en el calendario oficial de LALIGA.";
-                  result.source = "LaLiga Programación";
-                  result.source_url = officialUrl;
-                }
-              }
+            if (!upstream.ok) continue;
+            const html = await upstream.text();
+            const plain = html
+              .replace(/<script[\s\S]*?<\/script>/gi, " ")
+              .replace(/<style[\s\S]*?<\/style>/gi, " ")
+              .replace(/<[^>]+>/g, " ")
+              .replace(/&nbsp;|&#160;/gi, " ")
+              .replace(/&amp;/gi, "&")
+              .replace(/&quot;/gi, '"')
+              .replace(/&#39;|&apos;/gi, "'")
+              .replace(/\s+/g, " ");
+            const text = normalize(plain);
+            const positions = aliasesList => aliasesList.map(alias => ({ alias, index: text.indexOf(normalize(alias)) })).filter(item => item.index >= 0);
+            const hp = positions(homeAliases), ap = positions(awayAliases);
+            if (!hp.length || !ap.length) continue;
+            let pair = null;
+            for (const h of hp) for (const a of ap) {
+              const distance = Math.abs(h.index - a.index);
+              if (distance < 1400 && (!pair || distance < pair.distance)) pair = { h, a, distance };
             }
+            if (!pair) continue;
+            const from = Math.max(0, Math.min(pair.h.index, pair.a.index) - 260);
+            const to = Math.min(plain.length, Math.max(pair.h.index, pair.a.index) + 650);
+            const snippet = plain.slice(from, to);
+            let channel = "", platform = "";
+            if (/DAZN\s*EN\s*ABIERTO/i.test(snippet)) { channel = "DAZN EN ABIERTO"; platform = "DAZN"; }
+            else if (/DAZN\s*LALIGA/i.test(snippet)) { channel = "DAZN LaLiga"; platform = "DAZN"; }
+            else if (/MOVISTAR\s*LALIGA/i.test(snippet)) { channel = "Movistar LALIGA"; platform = "Movistar Plus+"; }
+            else if (/LALIGA\s*TV\s*HYPERMOTION/i.test(snippet)) { channel = "LaLiga TV Hypermotion"; platform = "Varios operadores"; }
+            if (!channel) continue;
+            result.available = true;
+            result.confirmed = true;
+            result.channel = channel;
+            result.platform = platform;
+            result.note = "Emisión asignada a este encuentro según la guía de programación. Comprueba el paquete contratado y el dial de tu operador.";
+            result.source = source.name;
+            result.source_url = source.url;
+            break;
           } catch (_) {}
         }
       } else {
         const rights = {
-          champions: ["Movistar Plus+", "Liga de Campeones por M+", "https://es.uefa.com/uefachampionsleague/news/0258-0e9533031260-37a6195f5f8a-1000--donde-ver-la-uefa-champions-league-television-y-streamings-en-d/"],
-          premier: ["DAZN", "DAZN", "https://selectra.es/internet-telefono/deportes/futbol"],
-          bundesliga: ["DAZN", "DAZN", "https://selectra.es/internet-telefono/deportes/futbol"],
-          seriea: ["DAZN", "DAZN", "https://selectra.es/internet-telefono/deportes/futbol"],
-          ligue1: ["DAZN", "DAZN", "https://selectra.es/internet-telefono/deportes/futbol"]
+          champions: { platform: "Movistar Plus+ y Orange TV", channel: "Liga de Campeones por M+", source: "Guía de derechos 2026/27", source_url: "https://www.simuladorfutbol.com/donde-ver/" },
+          premier: { platform: "DAZN", channel: "DAZN", source: "DAZN", source_url: "https://dazngroup.com/press-room/arranca-la-temporada-2026-27-de-laliga-ea-sports-en-dazn/" },
+          bundesliga: { platform: "DAZN", channel: "DAZN", source: "DAZN", source_url: "https://dazngroup.com/press-room/arranca-la-temporada-2026-27-de-laliga-ea-sports-en-dazn/" },
+          seriea: { platform: "DAZN", channel: "DAZN", source: "DAZN", source_url: "https://dazngroup.com/press-room/arranca-la-temporada-2026-27-de-laliga-ea-sports-en-dazn/" },
+          ligue1: { platform: "DAZN", channel: "DAZN", source: "DAZN", source_url: "https://dazngroup.com/press-room/arranca-la-temporada-2026-27-de-laliga-ea-sports-en-dazn/" }
         };
-        if (rights[slug]) {
-          result.available = true; result.platform = rights[slug][0]; result.channel = rights[slug][1];
-          result.source = slug === "champions" ? "UEFA" : "Guía de derechos 2026/27";
-          result.source_url = rights[slug][2];
-          result.note = "Plataforma con derechos de la competición en España. La señal exacta de este partido puede variar y no está confirmada individualmente.";
+        const right = rights[slug];
+        if (right) {
+          result.available = true;
+          result.platform = right.platform;
+          result.channel = right.channel;
+          result.source = right.source;
+          result.source_url = right.source_url;
+          result.note = "La plataforma dispone de derechos de esta competición en España, pero el canal y la emisión de este partido no están confirmados individualmente.";
         }
       }
-      return json(result, 200, { "cache-control": "public, max-age=900" });
+      return json(result, 200, { "cache-control": "public, max-age=300" });
     }
     if (url.pathname === "/api/news") {
       const cache = caches.default;
