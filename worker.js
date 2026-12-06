@@ -171,6 +171,39 @@ export default {
       }
       return json({ error: "No se pudo leer ninguna fuente de noticias.", diagnostics }, 502);
     }
+    if (url.pathname === "/api/team-logo") {
+      const name = (url.searchParams.get("name") || "").trim();
+      if (!name) return new Response(null, { status: 404 });
+      const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const cache = caches.default;
+      const cacheKey = new Request("https://goalninety-cache.invalid/team-logo-v1-" + encodeURIComponent(normalize(name)));
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+      let logo = "";
+      try {
+        const upstream = await fetch("https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=" + encodeURIComponent(name), {
+          headers: { "accept": "application/json", "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)" }
+        });
+        if (upstream.ok) {
+          const body = await upstream.json();
+          const teams = Array.isArray(body.teams) ? body.teams : [];
+          const wanted = normalize(name);
+          const match = teams.find(team => normalize(team.strTeam) === wanted) ||
+            teams.find(team => normalize(team.strTeamAlternate).split(/[;,]/).map(normalize).includes(wanted));
+          logo = match && (match.strBadge || match.strTeamBadge || match.strTeamLogo) || "";
+        }
+      } catch (_) {}
+      let host = "";
+      try { host = new URL(logo).hostname; } catch (_) {}
+      if (!logo || !(host === "thesportsdb.com" || host.endsWith(".thesportsdb.com"))) {
+        const missing = new Response(null, { status: 404, headers: { "cache-control": "public, max-age=21600" } });
+        await cache.put(cacheKey, missing.clone());
+        return missing;
+      }
+      const response = new Response(null, { status: 302, headers: { "location": logo, "cache-control": "public, max-age=604800" } });
+      await cache.put(cacheKey, response.clone());
+      return response;
+    }
     if (url.pathname === "/api/player-photo") {
       const name = (url.searchParams.get("name") || "").trim();
       const team = (url.searchParams.get("team") || "").trim();
