@@ -169,6 +169,7 @@ export default {
             let channel = "", platform = "";
             if (/DAZN\s*EN\s*ABIERTO/i.test(snippet)) { channel = "DAZN EN ABIERTO"; platform = "DAZN"; }
             else if (/DAZN\s*LALIGA/i.test(snippet)) { channel = "DAZN LaLiga"; platform = "DAZN"; }
+            else if (/\bDAZN\b/i.test(snippet)) { channel = "DAZN"; platform = "DAZN"; }
             else if (/MOVISTAR\s*LALIGA/i.test(snippet)) { channel = "Movistar LALIGA"; platform = "Movistar Plus+"; }
             else if (/LALIGA\s*TV\s*HYPERMOTION/i.test(snippet)) { channel = "LaLiga TV Hypermotion"; platform = "Varios operadores"; }
             if (!channel) continue;
