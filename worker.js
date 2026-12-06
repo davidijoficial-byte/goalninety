@@ -160,11 +160,11 @@ export default {
             let pair = null;
             for (const h of hp) for (const a of ap) {
               const distance = Math.abs(h.index - a.index);
-              if (distance < 1400 && (!pair || distance < pair.distance)) pair = { h, a, distance };
+              if (distance < 700 && (!pair || distance < pair.distance)) pair = { h, a, distance };
             }
             if (!pair) continue;
             const from = Math.max(0, Math.min(pair.h.index, pair.a.index) - 260);
-            const to = Math.min(plain.length, Math.max(pair.h.index, pair.a.index) + 650);
+            const to = Math.min(plain.length, Math.max(pair.h.index, pair.a.index) + 360);
             const snippet = plain.slice(from, to);
             let channel = "", platform = "";
             if (/DAZN\s*EN\s*ABIERTO/i.test(snippet)) { channel = "DAZN EN ABIERTO"; platform = "DAZN"; }
