@@ -67,10 +67,10 @@ export default {
         if (!upstream.ok) return json({ error: "No se han podido consultar las noticias." }, 502);
         const xml = await upstream.text();
         const decode = value => value.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-        const items = [...xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/g)].slice(0, 15).map(match => {
+        const items = [...xml.matchAll(/<item>([\\s\\S]*?)<\/item>/g)].slice(0, 15).map(match => {
           const field = name => {
-            const found = match[1].match(new RegExp("<" + name + ">([\\\\s\\\\S]*?)<\\/" + name + ">"));
-            return found ? decode(found[1].replace(/<!\\[CDATA\\[|\\]\\]>/g, "").trim()) : "";
+            const found = match[1].match(new RegExp("<" + name + ">([\s\S]*?)</" + name + ">"));
+            return found ? decode(found[1].replace(/<!\[CDATA\[|\]\]>/g, "").trim()) : "";
           };
           return { title: field("title"), url: field("link"), published: field("pubDate"), source: field("source") };
         }).filter(item => item.title && item.url);
