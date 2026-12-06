@@ -178,7 +178,7 @@ export default {
         const wantedName = normalize(name);
         const wantedTeam = normalize(team);
         const exact = players.filter(player => normalize(player.strPlayer) === wantedName);
-        const matching = wantedTeam ? exact.find(player => normalize(player.strTeam) === wantedTeam) : exact[0];
+        const matching = exact.length === 1 ? exact[0] : (wantedTeam ? exact.find(player => normalize(player.strTeam) === wantedTeam) : null);
         const photo = matching && (matching.strCutout || matching.strThumb || matching.strRender);
         let host = "";
         try { host = new URL(photo).hostname; } catch (_) {}
@@ -187,8 +187,7 @@ export default {
           await cache.put(cacheKey, missing.clone());
           return missing;
         }
-        const response = Response.redirect(photo, 302);
-        response.headers.set("cache-control", "public, max-age=604800");
+        const response = new Response(null, { status: 302, headers: { "location": photo, "cache-control": "public, max-age=604800" } });
         await cache.put(cacheKey, response.clone());
         return response;
       } catch (error) {
