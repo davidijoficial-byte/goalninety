@@ -264,7 +264,7 @@ function showMatchDetails(match,keepReturn=true){
  $('#backMatch').onclick=()=>showView(detailReturnView);$('#backMatchBottom').onclick=()=>showView(detailReturnView);
  document.querySelectorAll('[data-match-fav]').forEach(button=>button.onclick=()=>{const id=button.dataset.matchFav,name=button.dataset.matchName;if(!id)return;const group=favorites.teams;if(group[id])delete group[id];else group[id]={team_id:id,name};saveFavorites();showMatchDetails(detailMatch,false)});
 }
-function bindMatchCards(){document.querySelectorAll('[data-match]').forEach(card=>{const open=()=>{try{showMatchDetails(JSON.parse(decodeURIComponent(card.dataset.match)))}catch(e){}};card.onclick=open;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
+function bindMatchCards(){}
 async function renderMyFootball(){
  const teams=Object.values(favorites.teams),players=Object.values(favorites.players);
  let grouped=[];
@@ -323,5 +323,6 @@ startGoalWatcher();
 $('#saveUrl').onclick=()=>{apiBase=$('#workerUrl').value.trim().replace(/\/$/,'');localStorage.setItem('gn_worker_url',apiBase);setStatus(!!apiBase,apiBase?'Dirección guardada':'Sin configurar');showView('inicio')};
 $('#testUrl').onclick=async()=>{apiBase=$('#workerUrl').value.trim().replace(/\/$/,'');try{const h=await request('/api/health');setStatus(true,'Servidor conectado · '+h.competition);showView('inicio')}catch(e){setStatus(false,e.message)}};
 document.addEventListener('click',e=>{const card=e.target.closest&&e.target.closest('[data-match]');if(card&&!e.target.closest('button')){try{showMatchDetails(JSON.parse(decodeURIComponent(card.dataset.match)))}catch(err){}}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const card=e.target.closest&&e.target.closest('[data-match]');if(card&&!e.target.closest('button')){e.preventDefault();try{showMatchDetails(JSON.parse(decodeURIComponent(card.dataset.match)))}catch(err){}}});
 window.loadCurrent=loadCurrent;
 </script></body></html>
