@@ -164,7 +164,7 @@ export default {
               }
               if (hi >= 0 && ai >= 0 && ai - hi < 900) {
                 const snippet = plain.slice(Math.max(0, Math.min(hi, ai) - 180), Math.max(hi, ai) + 420);
-                if (/\\bDAZN\\b/i.test(snippet)) {
+                if (/\bDAZN\b/i.test(snippet)) {
                   result.available = true;
                   result.confirmed = true;
                   result.channel = "DAZN LaLiga";
@@ -172,7 +172,7 @@ export default {
                   result.note = "Operador indicado para este encuentro en el calendario oficial de LALIGA.";
                   result.source = "Calendario oficial de LALIGA";
                   result.source_url = officialUrl;
-                } else if (/Movistar\\s*LALIGA/i.test(snippet)) {
+                } else if (/Movistar\s*LALIGA/i.test(snippet)) {
                   result.available = true;
                   result.confirmed = true;
                   result.channel = "Movistar LALIGA";
