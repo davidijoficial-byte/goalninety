@@ -492,7 +492,7 @@ function renderMatches(list,empty){return list.length?'<div class="matches">'+li
 function renderMatchStats(data){const rows=Array.isArray(data?.stats)?data.stats:[];if(!rows.length)return '<div class="notice">Las estadísticas detalladas de este partido no están disponibles en la fuente en este momento.</div>';return '<div class="stats-board">'+rows.map(s=>'<section class="stat-leader"><div class="stat-leader-head"><h3>'+esc(s.label||'Estadística')+'</h3></div><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><strong>'+esc(s.home??'—')+'</strong><span class="muted">Local</span><span class="muted">Visitante</span><strong>'+esc(s.away??'—')+'</strong></div></section>').join('')+'</div>'}
 async function loadMatchVideos(match){
   const host=$('#matchVideos');if(!host)return;
-  if(!match?.id){host.innerHTML='<div class="match-video-empty">No hay identificador de partido para consultar vídeos.</div>';return}
+  if(!match){host.innerHTML='<div class="match-video-empty">No se han recibido los datos del partido.</div>';return}
   host.innerHTML='<div class="match-video-empty">Buscando vídeos y resúmenes disponibles…</div>';
   try{
    const comp=String(match.competition||'LaLiga').toLowerCase();
@@ -508,10 +508,13 @@ async function loadMatchVideos(match){
     return raw.map(normalizeVideo).filter(v=>(v.url||'').startsWith('https://')||(v.url||'').startsWith('http://'));
    };
    let videos=[];
-   try{
-    const data=await request('/api/match-videos?id='+encodeURIComponent(match.id)+'&competition='+slug);
-    videos=Array.isArray(data.videos)?data.videos:[];
-   }catch(apiError){try{videos=await fromSummary(match.id)}catch(e){}}
+   const eventId=match.id||match.match_id||match.fixture_id||match.event_id||'';
+   if(eventId){
+    try{
+     const data=await request('/api/match-videos?id='+encodeURIComponent(eventId)+'&competition='+slug);
+     videos=Array.isArray(data.videos)?data.videos:[];
+    }catch(apiError){try{videos=await fromSummary(eventId)}catch(e){}}
+   }
    if(!videos.length){
     // Fallback tolerante: ESPN puede registrar el mismo encuentro con
     // nombres abreviados y diferencias de fecha/zona horaria.
