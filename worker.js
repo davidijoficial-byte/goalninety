@@ -560,28 +560,42 @@ export default {
         if (!upstream.ok) return json({ available: false, error: "Alineaciones no disponibles en el proveedor.", teams: [] }, 200);
         const body = await upstream.json();
         const buckets = [];
-        const addBucket = (team, entries) => {
-          if (!Array.isArray(entries) || !entries.length) return;
+        const asEntries = value => {
+          if (Array.isArray(value)) return value;
+          if (value && typeof value === "object") {
+            if (Array.isArray(value.items)) return value.items;
+            if (Array.isArray(value.athletes)) return value.athletes;
+            if (Array.isArray(value.roster)) return value.roster;
+            if (Array.isArray(value.players)) return value.players;
+            if (value.athlete || value.player || value.displayName || value.fullName || value.name) return [value];
+          }
+          return [];
+        };
+        const addBucket = (team, rawEntries) => {
+          const entries = asEntries(rawEntries);
           const name = team && (team.displayName || team.name || team.shortDisplayName) || "";
+          if (!name) return;
           let bucket = buckets.find(item => item.name && name && item.name === name);
           if (!bucket) { bucket = { name, formation: team && (team.formation || team.form || "") || "", color: String(team && (team.color || team.teamColor) || ""), alternateColor: String(team && (team.alternateColor || team.alternateTeamColor) || ""), players: [] }; buckets.push(bucket); }
           for (const entry of entries) {
             const athlete = entry.athlete || entry.player || entry;
             if (!athlete || !(athlete.displayName || athlete.fullName || athlete.name)) continue;
+            const pos = athlete.position || entry.position || {};
             const player = {
-              id: String(athlete.id || ""),
+              id: String(athlete.id || entry.id || ""),
               name: athlete.displayName || athlete.fullName || athlete.name,
-              number: athlete.jersey || athlete.jerseyNumber || athlete.number || "",
-              position: athlete.position && (athlete.position.abbreviation || athlete.position.name) || athlete.positionAbbreviation || "",
-              starter: entry.starter === true || athlete.starter === true || entry.isStarter === true,
-              substitute: entry.substitute === true || athlete.substitute === true
+              number: athlete.jersey || athlete.jerseyNumber || athlete.number || entry.jersey || entry.jerseyNumber || "",
+              position: typeof pos === "string" ? pos : (pos.abbreviation || pos.name || athlete.positionAbbreviation || entry.positionAbbreviation || ""),
+              starter: entry.starter === true || entry.starter === "true" || entry.starter === 1 || athlete.starter === true || entry.isStarter === true || entry.isStarter === 1,
+              substitute: entry.substitute === true || entry.substitute === "true" || entry.substitute === 1 || athlete.substitute === true
             };
             if (!bucket.players.some(p => p.id && p.id === player.id || p.name === player.name)) bucket.players.push(player);
           }
         };
-        for (const roster of (body.rosters || [])) {
+        const rosterGroups = Array.isArray(body.rosters) ? body.rosters : asEntries(body.rosters);
+        for (const roster of rosterGroups) {
           const team = roster.team || roster;
-          addBucket(team, roster.roster || roster.players || roster.athletes || []);
+          addBucket(team, roster.roster || roster.players || roster.athletes || roster.entries || []);
         }
         for (const group of (body.boxscore && body.boxscore.players || [])) {
           const entries = [];
@@ -595,7 +609,8 @@ export default {
           const team = competitor.team || {};
           const bucket = buckets.find(item => item.name && item.name === (team.displayName || team.name));
           if (bucket && !bucket.formation) bucket.formation = competitor.formation || "";
-          if (bucket && competitor.roster) addBucket(team, competitor.roster);
+          if (competitor.roster) addBucket(team, competitor.roster);
+          else if (!bucket) addBucket(team, []);
         }
         const teams = buckets.slice(0, 2).map(team => ({
           name: team.name,
