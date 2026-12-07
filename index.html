@@ -688,6 +688,17 @@ function lineupPositionGroup(player){
  if(/^(F|FW|FWD|ATT|ST|CF|LW|RW|SS)$/.test(p)||/FORWARD|ATTACK|WINGER|DELANT/.test(p))return "fwd";
  return "other";
 }
+function lineupFormationLabel(team){
+ const official=String(team.formation||"").trim();
+ if(official)return official;
+ const starters=Array.isArray(team.starters)?team.starters:[];
+ if(starters.length<8)return "Esquema no disponible";
+ const counts={def:0,mid:0,fwd:0};
+ starters.forEach(player=>{const group=lineupPositionGroup(player);if(counts[group]!==undefined)counts[group]++;});
+ const total=counts.def+counts.mid+counts.fwd;
+ if(total<8)return "Esquema no disponible";
+ return "Esquema estimado "+counts.def+"-"+counts.mid+"-"+counts.fwd;
+}
 function lineupLateralOrder(player){
  const p=String(player.position||"").toUpperCase().replace(/[^A-Z]/g,"");
  const order=["LB","LWB","LW","LM","LCB","CB","CDM","DM","CM","AM","CAM","RCB","RM","RB","RWB","RW","ST","CF"];
@@ -707,7 +718,7 @@ function renderTacticalTeam(team,side){
  Object.values(groups).forEach(list=>list.sort((a,b)=>lineupLateralOrder(a)-lineupLateralOrder(b)));
  const order=side==="away"?["fwd","mid","def","gk"]:["gk","def","mid","fwd"];
  const rows=order.filter(key=>groups[key].length).map(key=>'<div class="lineup-row" style="--players:'+groups[key].length+'">'+groups[key].map(player=>renderJersey(player,team,side)).join("")+'</div>').join("");
- return '<div class="lineup-team-heading">'+esc(team.name||"Equipo")+' <span>'+esc(team.formation||"Formación no publicada")+'</span></div><div class="tactical-half '+(side==="away"?"away-half":"home-half")+'">'+rows+'</div>';
+ return '<div class="lineup-team-heading">'+esc(team.name||"Equipo")+' <span>'+esc(lineupFormationLabel(team))+'</span></div><div class="tactical-half '+(side==="away"?"away-half":"home-half")+'">'+rows+'</div>';
 }
 function lineupKitColor(team,side){
  const raw=String(team?.color||"").replace(/^#/,"");
@@ -753,7 +764,7 @@ async function loadMatchLineups(match){
   const teams=[{team:ht,side:"home"},{team:at,side:"away"}].filter(x=>x.team);
   status.textContent=data.confirmed?"Alineaciones confirmadas por el proveedor":"Alineaciones parciales · el proveedor aún no ofrece el once completo";
   const complete=teams.length===2&&teams.every(x=>(x.team.starters||[]).length>=11);
-  host.innerHTML=(complete?'<div class="tactical-pitch"><div class="tactical-goal top-goal"></div><div class="tactical-midline"></div><div class="tactical-circle"></div>'+renderTacticalTeam(at,"away")+renderTacticalTeam(ht,"home")+'<div class="tactical-goal bottom-goal"></div></div>':'<div class="lineup-partial-grid">'+teams.map(x=>'<div class="lineup-team-list"><strong>'+esc(x.team.name||"Equipo")+'</strong><small>'+esc(x.team.formation||"Formación no publicada")+'</small>'+renderLineupNames(x.team.starters?.length?x.team.starters:(x.team.players||[]),x.team,x.side)+'</div>').join("")+'</div>')+'<div class="lineup-substitutes">'+teams.map(x=>'<details><summary>Suplentes · '+esc(x.team.name||"Equipo")+' ('+(x.team.substitutes||[]).length+')</summary>'+renderLineupNames(x.team.substitutes||[],x.team,x.side)+'</details>').join("")+'</div>';
+  host.innerHTML=(complete?'<div class="tactical-pitch"><div class="tactical-goal top-goal"></div><div class="tactical-midline"></div><div class="tactical-circle"></div>'+renderTacticalTeam(at,"away")+renderTacticalTeam(ht,"home")+'<div class="tactical-goal bottom-goal"></div></div>':'<div class="lineup-partial-grid">'+teams.map(x=>'<div class="lineup-team-list"><strong>'+esc(x.team.name||"Equipo")+'</strong><small>'+esc(lineupFormationLabel(x.team))+'</small>'+renderLineupNames(x.team.starters?.length?x.team.starters:(x.team.players||[]),x.team,x.side)+'</div>').join("")+'</div>')+'<div class="lineup-substitutes">'+teams.map(x=>'<details><summary>Suplentes · '+esc(x.team.name||"Equipo")+' ('+(x.team.substitutes||[]).length+')</summary>'+renderLineupNames(x.team.substitutes||[],x.team,x.side)+'</details>').join("")+'</div>';
  }catch(error){status.textContent="No se han podido consultar las alineaciones: "+String(error.message||error)}
 }
 let detailReturnView='inicio',detailMatch=null;
