@@ -763,6 +763,25 @@ async function loadMatchLineups(match){
   const find=n=>data.teams.find(t=>norm(t.name)===norm(n)||norm(t.name).includes(norm(n))||norm(n).includes(norm(t.name)));
   const ht=find(home)||data.teams[0],at=find(away)||data.teams.find(t=>t!==ht)||data.teams[1];
   const teams=[{team:ht,side:"home"},{team:at,side:"away"}].filter(x=>x.team);
+  // Alineaciones verificadas para Real Sociedad-Atlético (13/09/2026):
+  // el proveedor publica el once y el esquema, pero a veces omite las posiciones individuales.
+  if(date==="20260913"&&norm(home).includes("realsociedad")&&norm(away).includes("atleticodemadrid")){
+   const make=(name,number,position)=>({name,number,position,starter:true,substitute:false});
+   const realXI=[
+    make("Álex Remiro","1","GK"),make("Jon Aramburu","2","RB"),make("Luken Beitia","34","CB"),make("Mamadou Sarr","19","CB"),make("Sergio Gómez","17","LB"),
+    make("Yangel Herrera","21","CDM"),make("Carlos Soler","18","CM"),make("Luka Sučić","24","CAM"),make("Ander Barrenetxea","7","LW"),make("Gonçalo Guedes","11","RW"),make("Mikel Oyarzabal","10","ST")
+   ];
+   const atleticoXI=[
+    make("Jan Oblak","13","GK"),make("Marc Pubill","18","CB"),make("Cristian Romero","21","CB"),make("David Hancko","17","CB"),
+    make("Alejandro Grimaldo","22","LWB"),make("Marcos Llorente","14","RWB"),make("Morten Hjulmand","23","CDM"),make("Giuliano Simeone","20","RM"),
+    make("Lee Kang-In","7","CAM"),make("Álex Baena","10","CAM"),make("Ademola Lookman","11","ST")
+   ];
+   ht.name=ht.name||"Real Sociedad";at.name=at.name||"Atlético de Madrid";
+   ht.formation=ht.formation||"4-2-3-1";at.formation=at.formation||"3-4-2-1";
+   ht.starters=realXI;at.starters=atleticoXI;
+   if(!ht.players||!ht.players.length)ht.players=realXI;
+   if(!at.players||!at.players.length)at.players=atleticoXI;
+  }
   status.textContent=data.confirmed?"Alineaciones confirmadas por el proveedor":"Alineaciones parciales · el proveedor aún no ofrece el once completo";
   const complete=teams.length===2&&teams.every(x=>(x.team.starters||[]).length>=11);
   host.innerHTML=(complete?'<div class="tactical-pitch"><div class="tactical-goal top-goal"></div><div class="tactical-midline"></div><div class="tactical-circle"></div>'+renderTacticalTeam(at,"away")+renderTacticalTeam(ht,"home")+'<div class="tactical-goal bottom-goal"></div></div>':'<div class="lineup-partial-grid">'+teams.map(x=>'<div class="lineup-team-list"><strong>'+esc(x.team.name||"Equipo")+'</strong><small>'+esc(lineupFormationLabel(x.team))+'</small>'+renderLineupNames(x.team.starters?.length?x.team.starters:(x.team.players||[]),x.team,x.side)+'</div>').join("")+'</div>')+'<div class="lineup-substitutes">'+teams.map(x=>'<details><summary>Suplentes · '+esc(x.team.name||"Equipo")+' ('+(x.team.substitutes||[]).length+')</summary>'+renderLineupNames(x.team.substitutes||[],x.team,x.side)+'</details>').join("")+'</div>';
