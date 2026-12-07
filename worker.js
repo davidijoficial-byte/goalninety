@@ -512,6 +512,80 @@ export default {
         return json({ error: "No se pudieron consultar los vídeos del partido.", detail: String(error && error.message || error).slice(0, 160) }, 502);
       }
     }
+    if (url.pathname === "/api/match-lineups") {
+      const id = (url.searchParams.get("id") || "").trim();
+      const competitions = { laliga: "esp.1", premier: "eng.1", bundesliga: "ger.1", seriea: "ita.1", ligue1: "fra.1", champions: "uefa.champions" };
+      const code = competitions[url.searchParams.get("competition") || "laliga"] || competitions.laliga;
+      if (!/^\d{1,20}$/.test(id)) return json({ available: false, error: "Identificador de partido no válido.", teams: [] }, 400);
+      const cache = caches.default;
+      const key = new Request("https://goalninety-cache.invalid/match-lineups-" + code + "-" + id);
+      const cached = await cache.match(key);
+      if (cached) return cached;
+      try {
+        const upstream = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/summary?event=" + encodeURIComponent(id), {
+          headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINITY/1.0)", "accept": "application/json" },
+          cf: { cacheTtl: 60, cacheEverything: true }
+        });
+        if (!upstream.ok) return json({ available: false, error: "Alineaciones no disponibles en el proveedor.", teams: [] }, 502);
+        const body = await upstream.json();
+        const buckets = [];
+        const addBucket = (team, entries) => {
+          if (!Array.isArray(entries) || !entries.length) return;
+          const name = team && (team.displayName || team.name || team.shortDisplayName) || "";
+          let bucket = buckets.find(item => item.name && name && item.name === name);
+          if (!bucket) { bucket = { name, formation: team && (team.formation || team.form || "") || "", players: [] }; buckets.push(bucket); }
+          for (const entry of entries) {
+            const athlete = entry.athlete || entry.player || entry;
+            if (!athlete || !(athlete.displayName || athlete.fullName || athlete.name)) continue;
+            const player = {
+              id: String(athlete.id || ""),
+              name: athlete.displayName || athlete.fullName || athlete.name,
+              number: athlete.jersey || athlete.jerseyNumber || athlete.number || "",
+              position: athlete.position && (athlete.position.abbreviation || athlete.position.name) || athlete.positionAbbreviation || "",
+              starter: entry.starter === true || athlete.starter === true || entry.isStarter === true,
+              substitute: entry.substitute === true || athlete.substitute === true
+            };
+            if (!bucket.players.some(p => p.id && p.id === player.id || p.name === player.name)) bucket.players.push(player);
+          }
+        };
+        for (const roster of (body.rosters || [])) {
+          const team = roster.team || roster;
+          addBucket(team, roster.roster || roster.players || roster.athletes || []);
+        }
+        for (const group of (body.boxscore && body.boxscore.players || [])) {
+          const entries = [];
+          for (const statGroup of (group.statistics || [])) {
+            for (const athlete of (statGroup.athletes || [])) entries.push(athlete);
+          }
+          addBucket(group.team || {}, entries);
+        }
+        const competitors = body.header && body.header.competitions && body.header.competitions[0] && body.header.competitions[0].competitors || [];
+        for (const competitor of competitors) {
+          const team = competitor.team || {};
+          const bucket = buckets.find(item => item.name && item.name === (team.displayName || team.name));
+          if (bucket && !bucket.formation) bucket.formation = competitor.formation || "";
+          if (bucket && competitor.roster) addBucket(team, competitor.roster);
+        }
+        const teams = buckets.slice(0, 2).map(team => ({
+          name: team.name,
+          formation: team.formation || "",
+          players: team.players,
+          starters: team.players.filter(p => p.starter),
+          substitutes: team.players.filter(p => p.substitute || !p.starter)
+        }));
+        const available = teams.some(team => team.starters.length || team.players.length);
+        const response = json({
+          available,
+          confirmed: teams.some(team => team.starters.length >= 11),
+          teams,
+          note: available ? "Alineaciones obtenidas del proveedor de datos." : "El proveedor todavía no ha publicado las alineaciones de este encuentro."
+        }, 200, { "cache-control": "public, max-age=60" });
+        await cache.put(key, response.clone());
+        return response;
+      } catch (error) {
+        return json({ available: false, error: "No se pudieron consultar las alineaciones.", detail: String(error && error.message || error).slice(0, 160), teams: [] }, 502);
+      }
+    }
     if (url.pathname === "/api/match-stats") {
       const id = (url.searchParams.get("id") || "").trim();
       const competitions = { laliga: "esp.1", premier: "eng.1", bundesliga: "ger.1", seriea: "ita.1", ligue1: "fra.1", champions: "uefa.champions" };
