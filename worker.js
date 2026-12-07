@@ -513,20 +513,54 @@ export default {
       }
     }
     if (url.pathname === "/api/match-lineups") {
-      const id = (url.searchParams.get("id") || "").trim();
+      let id = (url.searchParams.get("id") || "").trim();
       const competitions = { laliga: "esp.1", premier: "eng.1", bundesliga: "ger.1", seriea: "ita.1", ligue1: "fra.1", champions: "uefa.champions" };
-      const code = competitions[url.searchParams.get("competition") || "laliga"] || competitions.laliga;
-      if (!/^\d{1,20}$/.test(id)) return json({ available: false, error: "Identificador de partido no válido.", teams: [] }, 400);
+      const slug = url.searchParams.get("competition") || "laliga";
+      const code = competitions[slug] || competitions.laliga;
+      const home = (url.searchParams.get("home") || "").trim();
+      const away = (url.searchParams.get("away") || "").trim();
+      const rawDate = (url.searchParams.get("date") || "").trim();
+      const dateKey = rawDate.replace(/[^0-9]/g, "").slice(0, 8);
       const cache = caches.default;
-      const key = new Request("https://goalninety-cache.invalid/match-lineups-" + code + "-" + id);
-      const cached = await cache.match(key);
-      if (cached) return cached;
       try {
+        // La agenda principal de GOALNINITY usa IDs de API-Ninjas; se resuelve el evento equivalente de ESPN por equipos y fecha.
+        if (!/^\\d{1,20}$/.test(id)) {
+          if (!home || !away || !/^\\d{8}$/.test(dateKey)) {
+            return json({ available: false, error: "No se puede identificar el partido: faltan los equipos o la fecha.", teams: [] }, 200);
+          }
+          const scoreboardUrl = "https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/scoreboard?dates=" + dateKey;
+          const scoreboard = await fetch(scoreboardUrl, {
+            headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINITY/1.0)", "accept": "application/json" },
+            cf: { cacheTtl: 60, cacheEverything: true }
+          });
+          if (!scoreboard.ok) return json({ available: false, error: "No se pudo localizar el encuentro en el calendario del proveedor.", teams: [] }, 200);
+          const board = await scoreboard.json();
+          const norm = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const sameTeam = (x, y) => {
+            const nx = norm(x), ny = norm(y);
+            return !!nx && !!ny && (nx === ny || nx.includes(ny) || ny.includes(nx));
+          };
+          const event = (board.events || []).find(item => {
+            const competition = (item.competitions || [])[0] || {};
+            const competitors = competition.competitors || [];
+            const h = competitors.find(team => team.homeAway === "home") || competitors[0] || {};
+            const a = competitors.find(team => team.homeAway === "away") || competitors[1] || {};
+            const eventDate = String(item.date || competition.date || "").replace(/[^0-9]/g, "").slice(0, 8);
+            return eventDate === dateKey && sameTeam(h.team && (h.team.displayName || h.team.name), home) && sameTeam(a.team && (a.team.displayName || a.team.name), away);
+          });
+          if (!event || !/^\\d{1,20}$/.test(String(event.id || ""))) {
+            return json({ available: false, error: "Todavía no se ha localizado este partido en el calendario de alineaciones del proveedor.", teams: [] }, 200);
+          }
+          id = String(event.id);
+        }
+        const key = new Request("https://goalninety-cache.invalid/match-lineups-" + code + "-" + id);
+        const cached = await cache.match(key);
+        if (cached) return cached;
         const upstream = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/summary?event=" + encodeURIComponent(id), {
           headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINITY/1.0)", "accept": "application/json" },
           cf: { cacheTtl: 60, cacheEverything: true }
         });
-        if (!upstream.ok) return json({ available: false, error: "Alineaciones no disponibles en el proveedor.", teams: [] }, 502);
+        if (!upstream.ok) return json({ available: false, error: "Alineaciones no disponibles en el proveedor.", teams: [] }, 200);
         const body = await upstream.json();
         const buckets = [];
         const addBucket = (team, entries) => {
