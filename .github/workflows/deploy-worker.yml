@@ -51,9 +51,9 @@ jobs:
         run: |
           response="$(curl --fail --silent --show-error --retry 5 --retry-delay 3 "$WORKER_URL/api/health")"
           echo "$response" | jq -e '.ok == true and .competition == "LaLiga EA SPORTS"'
-          broadcast="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Real%20Betis&away=Racing%20de%20Santander")"
-          echo "$broadcast" | jq -e '.confirmed == true and .channel == "DAZN LaLiga" and .platform == "DAZN"'
-          betis_alaves="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Real%20Betis&away=Deportivo%20Alaves")"
-          echo "$betis_alaves" | jq -e '.confirmed == true and .channel == "DAZN LaLiga" and .platform == "DAZN"'
-          real_madrid_osasuna="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Real%20Madrid&away=CA%20Osasuna")"
-          echo "$real_madrid_osasuna" | jq -e '.confirmed == true and .channel == "DAZN LaLiga" and .platform == "DAZN"'
+          real_madrid_osasuna="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Real%20Madrid&away=CA%20Osasuna&date=2026-12-13")"
+          echo "$real_madrid_osasuna" | jq -e '.confirmed == true and .channel == "DAZN"'
+          levante_alaves="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Levante%20UD&away=Deportivo%20Alaves&date=2026-12-12")"
+          echo "$levante_alaves" | jq -e '.confirmed == true and (.channel | contains("DAZN EN ABIERTO")) and (.channel | contains("Movistar LALIGA"))'
+          villarreal_rayo="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Villarreal%20CF&away=Rayo%20Vallecano&date=2026-12-12")"
+          echo "$villarreal_rayo" | jq -e '.confirmed == true and .channel == "Movistar LALIGA"'
