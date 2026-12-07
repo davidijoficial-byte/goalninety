@@ -303,10 +303,10 @@ button,a,select,[role="button"]{scroll-margin:24px}
 .tactical-half{display:flex;flex-direction:column;justify-content:space-around;gap:13px;min-height:245px}
 .lineup-team-heading{display:flex;justify-content:space-between;gap:10px;color:#f5fff0;font-size:13px;font-weight:900;text-shadow:0 1px 3px #000}
 .lineup-team-heading span{color:#d6ffb9;font-size:11px}
-.lineup-row{display:flex;justify-content:space-evenly;align-items:center;gap:4px;position:relative;z-index:1}
-.lineup-player{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;max-width:22%;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-size:10px;font-weight:800}
+.lineup-row{display:grid;grid-template-columns:repeat(var(--players,4),minmax(0,1fr));justify-items:center;align-items:start;gap:4px;position:relative;z-index:1;width:100%;max-width:100%}
+.lineup-player{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;width:100%;max-width:100%;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-size:10px;font-weight:800}
 .lineup-player b{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#f5fff0;color:#12331a;border:2px solid #a6ff55;box-shadow:0 2px 7px #0008;font-size:11px}
-.lineup-player span{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lineup-player span{display:block;width:100%;max-width:82px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lineup-partial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .lineup-team-list{min-width:0;padding:13px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff08}
 .lineup-team-list>strong{display:block;font-size:14px}.lineup-team-list>small{display:block;margin:4px 0 8px;color:var(--muted)}
@@ -681,12 +681,33 @@ function renderPitch(match){
  return '<section class="live-pitch-wrap"><div class="section-head"><h2>⚽ ALINEACIONES Y CAMPO TÁCTICO</h2><span class="season">Ver once y posiciones</span></div><div id="lineupStatus" class="lineup-status">⌛ Consultando las alineaciones oficiales…</div><div id="lineupContent"></div></section>';
 }
 function lineupPositionGroup(player){
- const p=String(player.position||"").toUpperCase();
- if(/GK|KEEP|PORTERO/.test(p))return "gk";
- if(/CB|BACK|DEF|LB|RB|LWB|RWB|CENTRAL/.test(p))return "def";
- if(/MID|CM|DM|AM|MF|MEDIO|VOLANTE/.test(p))return "mid";
- if(/FWD|FORWARD|ATT|ST|CF|WINGER|DELANT/.test(p))return "fwd";
+ const p=String(player.position||"").toUpperCase().replace(/[^A-Z]/g,"");
+ if(/^(GK|G|KEEP|GOALKEEPER|PORTERO)$/.test(p)||/KEEP|PORTERO/.test(p))return "gk";
+ if(/^(D|DF|DEF|CB|LCB|RCB|LB|RB|LWB|RWB|BACK)$/.test(p)||/DEFEN|BACK|CENTRAL|LATERAL/.test(p))return "def";
+ if(/^(M|MF|MID|CM|CDM|DM|CAM|AM|LM|RM|VOL)$/.test(p)||/MID|MEDIO|VOLANTE/.test(p))return "mid";
+ if(/^(F|FW|FWD|ATT|ST|CF|LW|RW|SS)$/.test(p)||/FORWARD|ATTACK|WINGER|DELANT/.test(p))return "fwd";
  return "other";
+}
+function lineupLateralOrder(player){
+ const p=String(player.position||"").toUpperCase().replace(/[^A-Z]/g,"");
+ const order=["LB","LWB","LW","LM","LCB","CB","CDM","DM","CM","AM","CAM","RCB","RM","RB","RWB","RW","ST","CF"];
+ const found=order.indexOf(p);
+ if(found>=0)return found;
+ const label=String(player.position||"").toLowerCase();
+ if(/left|izquierd/.test(label))return 1;
+ if(/right|derech/.test(label))return 14;
+ if(/center|central|centre/.test(label))return 7;
+ return 99;
+}
+function renderTacticalTeam(team,side){
+ const starters=team.starters||[];
+ if(starters.length<11)return '<div class="lineup-team-list"><strong>'+esc(team.name||"Equipo")+'</strong><small>Once inicial todavía incompleto ('+starters.length+'/11)</small>'+renderLineupNames(starters,team,side)+'</div>';
+ const groups={gk:[],def:[],mid:[],fwd:[],other:[]};
+ starters.forEach(player=>groups[lineupPositionGroup(player)].push(player));
+ Object.values(groups).forEach(list=>list.sort((a,b)=>lineupLateralOrder(a)-lineupLateralOrder(b)));
+ const order=side==="away"?["fwd","mid","def","gk"]:["gk","def","mid","fwd"];
+ const rows=order.filter(key=>groups[key].length).map(key=>'<div class="lineup-row" style="--players:'+groups[key].length+'">'+groups[key].map(player=>renderJersey(player,team,side)).join("")+'</div>').join("");
+ return '<div class="lineup-team-heading">'+esc(team.name||"Equipo")+' <span>'+esc(team.formation||"Formación no publicada")+'</span></div><div class="tactical-half '+(side==="away"?"away-half":"home-half")+'">'+rows+'</div>';
 }
 function lineupKitColor(team,side){
  const raw=String(team?.color||"").replace(/^#/,"");
