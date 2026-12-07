@@ -696,7 +696,7 @@ function lineupFormationLabel(team){
  const counts={def:0,mid:0,fwd:0};
  starters.forEach(player=>{const group=lineupPositionGroup(player);if(counts[group]!==undefined)counts[group]++;});
  const total=counts.def+counts.mid+counts.fwd;
- if(total<8)return "Esquema no disponible";
+ if(total<8)return starters.length>=11?"Formación orientativa 4-3-3":"Esquema no disponible";
  return "Esquema estimado "+counts.def+"-"+counts.mid+"-"+counts.fwd;
 }
 function lineupLateralOrder(player){
