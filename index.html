@@ -637,7 +637,7 @@ function renderMatchStats(data,homeName='Local',awayName='Visitante'){
   return '<article class="radar-metric"><div class="radar-metric-title">'+esc(metricLabel(item.label))+'</div><div class="radar-values"><strong>'+esc(item.home)+'</strong><span>'+esc(item.away)+'</span></div><div class="radar-dual"><div class="radar-track"><i style="width:'+hp.toFixed(1)+'%"></i></div><div class="radar-track away"><i style="width:'+ap.toFixed(1)+'%"></i></div></div></article>';
  }).join('');
  const textRows=clean.filter(item=>item.homeNum===null||item.awayNum===null).map(item=>'<div class="radar-text-row"><span>'+esc(item.label)+'</span><strong>'+esc(item.home??'—')+'</strong><strong>'+esc(item.away??'—')+'</strong></div>').join('');
- return '<div class="radar-wrap"><div class="radar-legend"><span><i class="home-dot"></i> Local</span><span><i class="away-dot"></i> Visitante</span></div><div class="radar-grid">'+(bars||'<div class="notice">El proveedor no ha facilitado valores numéricos comparables todavía.</div>')+'</div>'+(textRows?'<div class="radar-extra"><h3>Otros datos</h3>'+textRows+'</div>':'')+'<p class="radar-footnote">Comparación basada exclusivamente en las estadísticas recibidas del proveedor. Las barras muestran proporciones entre ambos equipos, no una valoración subjetiva.</p></div>';
+ return '<div class="radar-wrap"><div class="radar-legend"><span><i class="home-dot"></i> Local · '+esc(homeTeamName)+'</span><span><i class="away-dot"></i> Visitante · '+esc(awayTeamName)+'</span></div><div class="radar-grid">'+(bars||'<div class="notice">El proveedor no ha facilitado valores numéricos comparables todavía.</div>')+'</div>'+(textRows?'<div class="radar-extra"><h3>Otros datos</h3>'+textRows+'</div>':'')+'<p class="radar-footnote">Comparación basada exclusivamente en las estadísticas recibidas del proveedor. Las barras muestran proporciones entre ambos equipos, no una valoración subjetiva.</p></div>';
 }
 async function loadMatchStats(match){
  const host=$('#matchStats');if(!host)return;
@@ -715,32 +715,25 @@ function renderLineupNames(players,team,side){
 async function loadMatchLineups(match){
  const status=document.getElementById("lineupStatus"),host=document.getElementById("lineupContent");
  if(!status||!host)return;
- const rawId=match?.id??match?.match_id??match?.fixture_id??"";
- const id=String(rawId);
- const competition=broadcastCompetitionSlug(match);
- const teamName=value=>typeof value==="string"?value:(value?.name||value?.display_name||value?.displayName||"");
+ const teamName=v=>typeof v==="string"?v:(v?.name||v?.display_name||v?.displayName||"");
  const home=teamName(match?.home_team)||teamName(match?.home)||match?.home_team_name||match?.home_name||"";
  const away=teamName(match?.away_team)||teamName(match?.away)||match?.away_team_name||match?.away_name||"";
- const rawDate=match?.start_time||match?.date||match?.match_date||match?.datetime||match?.kickoff||"";
- let date=String(rawDate);
- const iso=date.match(/^(\d{4})-(\d{2})-(\d{2})/);
- const dmy=date.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
- if(iso)date=iso[1]+iso[2]+iso[3];else if(dmy)date=dmy[3]+dmy[2].padStart(2,"0")+dmy[1].padStart(2,"0");
+ const raw=String(match?.start_time||match?.date||match?.match_date||match?.datetime||match?.kickoff||"");
+ const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})/),dmy=raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+ const date=iso?iso[1]+iso[2]+iso[3]:dmy?dmy[3]+dmy[2].padStart(2,"0")+dmy[1].padStart(2,"0"):raw.replace(/[^0-9]/g,"").slice(0,8);
+ if(!home||!away||!/^\d{8}$/.test(date)){status.textContent="No se puede identificar el encuentro para consultar sus alineaciones.";return}
  try{
-  const params=new URLSearchParams({id,competition,home,away,date,_:String(Date.now())});
-  if(!home||!away||!/^\d{8}$/.test(date)){status.textContent="No se puede localizar la alineación: faltan los nombres de los equipos o la fecha del partido.";return}
-  const response=await fetch(DEFAULT_API_BASE+"/api/match-lineups?"+params.toString(),{cache:"no-store"});
-  const data=await response.json();
-  if(!response.ok||!data.available||!Array.isArray(data.teams)||!data.teams.length){status.textContent=data.note||data.error||"Las alineaciones todavía no están publicadas.";if(data.detail)status.textContent+=" ("+data.detail+")";return}
-  status.textContent=data.confirmed?"Alineaciones confirmadas por el proveedor":"Información parcial del proveedor · pendiente el once completo";
-  const norm=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-  const away=data.teams.find(t=>norm(t.name)===norm(awayName))||data.teams[1];
-  const home=data.teams.find(t=>norm(t.name)===norm(homeName))||data.teams[0];
-  const teams=[away,home].filter(Boolean);
-  const hasPitch=teams.length===2&&teams.every(t=>(t.starters||[]).length>=11);
-  host.innerHTML=(hasPitch?'<div class="tactical-pitch"><div class="tactical-goal top-goal"></div><div class="tactical-midline"></div><div class="tactical-circle"></div>'+renderTacticalTeam(away,"away")+renderTacticalTeam(home,"home")+'<div class="tactical-goal bottom-goal"></div></div>':'<div class="lineup-partial-grid">'+teams.map(t=>'<div class="lineup-team-list"><strong>'+esc(t.name||"Equipo")+'</strong><small>'+esc(t.formation||"Formación no publicada")+'</small>'+renderLineupNames(t.starters||t.players||[],t,t===away?"away":"home")+'</div>').join("")+'</div>')+
-   '<div class="lineup-substitutes">'+teams.map(t=>'<details><summary>Suplentes · '+esc(t.name||"Equipo")+' ('+(t.substitutes||[]).length+')</summary>'+renderLineupNames(t.substitutes||[],t,t===away?"away":"home")+'</details>').join("")+'</div>';
- }catch(error){status.textContent="No se han podido consultar las alineaciones en este momento."}
+  const params=new URLSearchParams({id:String(match?.id||match?.match_id||match?.fixture_id||""),competition:broadcastCompetitionSlug(match),home,away,date,_:String(Date.now())});
+  const response=await fetch(DEFAULT_API_BASE+"/api/match-lineups?"+params.toString(),{cache:"no-store"}),data=await response.json();
+  if(!response.ok||!data.available||!Array.isArray(data.teams)||!data.teams.length){status.textContent=data.note||data.error||"Las alineaciones todavía no están publicadas.";return}
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const find=n=>data.teams.find(t=>norm(t.name)===norm(n)||norm(t.name).includes(norm(n))||norm(n).includes(norm(t.name)));
+  const ht=find(home)||data.teams[0],at=find(away)||data.teams.find(t=>t!==ht)||data.teams[1];
+  const teams=[{team:ht,side:"home"},{team:at,side:"away"}].filter(x=>x.team);
+  status.textContent=data.confirmed?"Alineaciones confirmadas por el proveedor":"Alineaciones parciales · el proveedor aún no ofrece el once completo";
+  const complete=teams.length===2&&teams.every(x=>(x.team.starters||[]).length>=11);
+  host.innerHTML=(complete?'<div class="tactical-pitch"><div class="tactical-goal top-goal"></div><div class="tactical-midline"></div><div class="tactical-circle"></div>'+renderTacticalTeam(at,"away")+renderTacticalTeam(ht,"home")+'<div class="tactical-goal bottom-goal"></div></div>':'<div class="lineup-partial-grid">'+teams.map(x=>'<div class="lineup-team-list"><strong>'+esc(x.team.name||"Equipo")+'</strong><small>'+esc(x.team.formation||"Formación no publicada")+'</small>'+renderLineupNames(x.team.starters?.length?x.team.starters:(x.team.players||[]),x.team,x.side)+'</div>').join("")+'</div>')+'<div class="lineup-substitutes">'+teams.map(x=>'<details><summary>Suplentes · '+esc(x.team.name||"Equipo")+' ('+(x.team.substitutes||[]).length+')</summary>'+renderLineupNames(x.team.substitutes||[],x.team,x.side)+'</details>').join("")+'</div>';
+ }catch(error){status.textContent="No se han podido consultar las alineaciones: "+String(error.message||error)}
 }
 let detailReturnView='inicio',detailMatch=null;
 
