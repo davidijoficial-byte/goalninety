@@ -237,33 +237,45 @@ export default {
             });
             if (!upstream.ok) continue;
             const html = await upstream.text();
-            const text = normalize(stripHtml(html));
-            const positions = aliasesList => aliasesList
-              .map(alias => ({ alias, index: text.indexOf(normalize(alias)) }))
-              .filter(item => item.index >= 0);
-            const hp = positions(homeAliases), ap = positions(awayAliases);
-            if (!hp.length || !ap.length) continue;
-            let pair = null;
-            for (const h of hp) for (const a of ap) {
-              const distance = Math.abs(h.index - a.index);
-              const exactScore = (h.alias === homeKey ? 1 : 0) + (a.alias === awayKey ? 1 : 0);
-              if (distance < 500 && (!pair || exactScore > pair.exactScore || (exactScore === pair.exactScore && distance < pair.distance))) {
-                pair = { h, a, distance, exactScore };
+            let blocks = [];
+            const tableRows = [...html.matchAll(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)];
+            const articleCards = [...html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/gi)];
+            const listCards = [...html.matchAll(/<li\b[^>]*>[\s\S]*?<\/li>/gi)];
+            const headings = [...html.matchAll(/<h3\b[^>]*>[\s\S]*?<\/h3>/gi)];
+            if (tableRows.length) {
+              blocks = tableRows.map(item => item[0]);
+            } else if (headings.length) {
+              blocks = headings.map((item, index) => {
+                const next = headings[index + 1];
+                const blockEnd = next ? next.index : Math.min(html.length, item.index + 2400);
+                return html.slice(item.index, blockEnd);
+              });
+            } else if (articleCards.length) {
+              blocks = articleCards.map(item => item[0]);
+            } else if (listCards.length) {
+              blocks = listCards.map(item => item[0]);
+            } else {
+              const wholeText = normalize(stripHtml(html));
+              const hp = homeAliases.map(alias => wholeText.indexOf(normalize(alias))).filter(index => index >= 0);
+              const ap = awayAliases.map(alias => wholeText.indexOf(normalize(alias))).filter(index => index >= 0);
+              let closest = Infinity;
+              for (const h of hp) for (const a of ap) closest = Math.min(closest, Math.abs(h - a));
+              if (closest <= 120) blocks = [html];
+            }
+
+            for (const block of blocks) {
+              const blockText = normalize(stripHtml(block));
+              if (!containsTeam(blockText, homeAliases) || !containsTeam(blockText, awayAliases)) continue;
+              const detected = classify(blockText);
+              if (!detected.channel) continue;
+              for (const channel of detected.channel.split(" · ")) {
+                if (channel && !foundChannels.includes(channel)) foundChannels.push(channel);
               }
+              for (const platform of detected.platform.split(" / ")) {
+                if (platform && !foundPlatforms.includes(platform)) foundPlatforms.push(platform);
+              }
+              if (!foundSources.some(item => item.name === source.name)) foundSources.push(source);
             }
-            if (!pair) continue;
-            const from = Math.max(0, Math.min(pair.h.index, pair.a.index) - 80);
-            const to = Math.min(text.length, Math.max(pair.h.index, pair.a.index) + 340);
-            const snippet = text.slice(from, to);
-            const detected = classify(snippet);
-            if (!detected.channel) continue;
-            for (const channel of detected.channel.split(" · ")) {
-              if (channel && !foundChannels.includes(channel)) foundChannels.push(channel);
-            }
-            for (const platform of detected.platform.split(" / ")) {
-              if (platform && !foundPlatforms.includes(platform)) foundPlatforms.push(platform);
-            }
-            if (!foundSources.some(item => item.name === source.name)) foundSources.push(source);
           } catch (_) {}
         }
         // Si una fuente solo dice DAZN y otra identifica el canal concreto,
