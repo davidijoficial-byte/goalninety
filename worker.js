@@ -126,6 +126,19 @@ export default {
         }, 200, { "cache-control": "public, max-age=300" });
       }
 
+      // Emisión publicada para Real Betis - Deportivo Alavés (LaLiga 2026/27).
+      if (slug === "laliga" && /betis/.test(homeKey + " " + awayKey) && /alaves/.test(homeKey + " " + awayKey)) {
+        return json({
+          available: true,
+          confirmed: true,
+          channel: "DAZN LaLiga",
+          platform: "DAZN",
+          note: "Emisión publicada para este encuentro. En Movistar Plus+ está disponible en el dial 55 y en Orange TV en el 113. Para bares: LaLiga TV Bar.",
+          source: "Fútbol en la Tele",
+          source_url: "https://www.futbolenlatv.es/equipo/real-betis"
+        }, 200, { "cache-control": "public, max-age=300" });
+      }
+
       // Guía partido a partido: solo marcamos como confirmado si la fuente
       // incluye ambos equipos en el mismo bloque y asigna una emisión concreta.
       if (slug === "laliga") {
