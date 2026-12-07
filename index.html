@@ -698,7 +698,7 @@ function lineupFormationLabel(team){
  squad.forEach(player=>{const group=lineupPositionGroup(player);if(counts[group]!==undefined)counts[group]++;});
  const total=counts.def+counts.mid+counts.fwd;
  if(total>=8)return "Formación estimada "+counts.def+"-"+counts.mid+"-"+counts.fwd;
- return "Formación orientativa 4-3-3";
+ return squad.length?"Posiciones incompletas":"Alineación pendiente";
 }
 function lineupLateralOrder(player){
  const p=String(player.position||"").toUpperCase().replace(/[^A-Z]/g,"");
