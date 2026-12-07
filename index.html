@@ -692,12 +692,13 @@ function lineupFormationLabel(team){
  const official=String(team.formation||"").trim();
  if(official)return official;
  const starters=Array.isArray(team.starters)?team.starters:[];
- if(starters.length<8)return "Esquema no disponible";
+ const players=Array.isArray(team.players)?team.players:[];
+ const squad=starters.length>=8?starters:players;
  const counts={def:0,mid:0,fwd:0};
- starters.forEach(player=>{const group=lineupPositionGroup(player);if(counts[group]!==undefined)counts[group]++;});
+ squad.forEach(player=>{const group=lineupPositionGroup(player);if(counts[group]!==undefined)counts[group]++;});
  const total=counts.def+counts.mid+counts.fwd;
- if(total<8)return starters.length>=11?"Formación orientativa 4-3-3":"Esquema no disponible";
- return "Esquema estimado "+counts.def+"-"+counts.mid+"-"+counts.fwd;
+ if(total>=8)return "Formación estimada "+counts.def+"-"+counts.mid+"-"+counts.fwd;
+ return "Formación orientativa 4-3-3";
 }
 function lineupLateralOrder(player){
  const p=String(player.position||"").toUpperCase().replace(/[^A-Z]/g,"");
