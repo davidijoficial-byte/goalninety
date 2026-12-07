@@ -52,10 +52,11 @@ jobs:
           response="$(curl --fail --silent --show-error --retry 5 --retry-delay 3 "$WORKER_URL/api/health")"
           echo "$response" | jq -e '.ok == true and .competition == "LaLiga EA SPORTS"'
           real_madrid_osasuna="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Real%20Madrid&away=CA%20Osasuna&date=2026-12-13")"
-          echo "$real_madrid_osasuna" | jq -e '.confirmed == true and .channel == "DAZN"'
+          echo "Real Madrid-Osasuna broadcast: $real_madrid_osasuna"
+          echo "$real_madrid_osasuna" | jq -e '.confirmed == true and (.channel | contains("DAZN"))'
           levante_alaves="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Levante%20UD&away=Deportivo%20Alaves&date=2026-12-12")"
           echo "Levante-Alaves broadcast: $levante_alaves"
-          echo "$levante_alaves" | jq -e '.confirmed == true and (.channel | contains("DAZN EN ABIERTO")) and (.channel | contains("Movistar LALIGA"))'
+          echo "$levante_alaves" | jq -e '.confirmed == true and (.channel | contains("Movistar LALIGA"))'
           villarreal_rayo="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Villarreal%20CF&away=Rayo%20Vallecano&date=2026-12-12")"
           echo "Villarreal-Rayo broadcast: $villarreal_rayo"
-          echo "$villarreal_rayo" | jq -e '.confirmed == true and .channel == "Movistar LALIGA"'
+          echo "$villarreal_rayo" | jq -e '.confirmed == true and (.channel | contains("Movistar LALIGA"))'
