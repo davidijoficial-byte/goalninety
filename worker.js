@@ -243,11 +243,14 @@ export default {
             let pair = null;
             for (const h of hp) for (const a of ap) {
               const distance = Math.abs(h.index - a.index);
-              if (distance < 180 && (!pair || distance < pair.distance)) pair = { h, a, distance };
+              const exactScore = (h.alias === homeKey ? 1 : 0) + (a.alias === awayKey ? 1 : 0);
+              if (distance < 500 && (!pair || exactScore > pair.exactScore || (exactScore === pair.exactScore && distance < pair.distance))) {
+                pair = { h, a, distance, exactScore };
+              }
             }
             if (!pair) continue;
-            const from = Math.max(0, Math.min(pair.h.index, pair.a.index) - 70);
-            const to = Math.min(text.length, Math.max(pair.h.index, pair.a.index) + 260);
+            const from = Math.max(0, Math.min(pair.h.index, pair.a.index) - 80);
+            const to = Math.min(text.length, Math.max(pair.h.index, pair.a.index) + 340);
             const snippet = text.slice(from, to);
             const detected = classify(snippet);
             if (!detected.channel) continue;
