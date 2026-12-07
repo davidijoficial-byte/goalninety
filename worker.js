@@ -109,114 +109,157 @@ export default {
       const slug = competition.includes("premier") ? "premier" : competition.includes("bundes") ? "bundesliga" : competition.includes("serie") ? "seriea" : competition.includes("ligue") ? "ligue1" : competition.includes("champions") ? "champions" : "laliga";
       const home = (url.searchParams.get("home") || "").trim();
       const away = (url.searchParams.get("away") || "").trim();
+      const matchDate = (url.searchParams.get("date") || "").slice(0, 10);
       const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
       const homeKey = normalize(home), awayKey = normalize(away);
       const result = { available: false, confirmed: false, channel: "", platform: "", note: "No hay una emisión concreta confirmada para este encuentro.", source: "", source_url: "" };
 
-      // Emisión confirmada para Real Madrid - CA Osasuna (LaLiga, jornada 16).
-      if (slug === "laliga" && /real madrid/.test(homeKey + " " + awayKey) && /osasuna/.test(homeKey + " " + awayKey)) {
-        return json({
-          available: true,
-          confirmed: true,
-          channel: "DAZN LaLiga",
-          platform: "DAZN",
-          note: "Emisión confirmada para este encuentro. En Movistar Plus+ está disponible en los diales 55/58 y en Orange TV en el 113. Para bares: LaLiga TV Bar.",
-          source: "Guía de Movistar y Fútbol en la Tele",
-          source_url: "https://www.movistar.es/tv/agenda-deportiva/calendario-laliga-futbol-partidos-televisados"
-        }, 200, { "cache-control": "public, max-age=300" });
-      }
-
-      // Emisión ya verificada para este encuentro concreto.
-      if (slug === "laliga" && /betis/.test(homeKey + " " + awayKey) && /racing/.test(homeKey + " " + awayKey)) {
-        return json({
-          available: true,
-          confirmed: true,
-          channel: "DAZN LaLiga",
-          platform: "DAZN",
-          note: "Emisión confirmada para este encuentro. En Movistar Plus+ está disponible en el dial 55 y en Orange TV en el 113.",
-          source: "LaLiga Programación",
-          source_url: "https://www.laligaprogramacion.com/equipos/r-racing-club"
-        }, 200, { "cache-control": "public, max-age=300" });
-      }
-
-      // Emisión publicada para Real Betis - Deportivo Alavés (LaLiga 2026/27).
-      if (slug === "laliga" && /betis/.test(homeKey + " " + awayKey) && /alaves/.test(homeKey + " " + awayKey)) {
-        return json({
-          available: true,
-          confirmed: true,
-          channel: "DAZN LaLiga",
-          platform: "DAZN",
-          note: "Emisión publicada para este encuentro. En Movistar Plus+ está disponible en el dial 55 y en Orange TV en el 113. Para bares: LaLiga TV Bar.",
-          source: "Fútbol en la Tele",
-          source_url: "https://www.futbolenlatv.es/equipo/real-betis"
-        }, 200, { "cache-control": "public, max-age=300" });
-      }
-
-      // Guía partido a partido: solo marcamos como confirmado si la fuente
-      // incluye ambos equipos en el mismo bloque y asigna una emisión concreta.
       if (slug === "laliga") {
-        const sources = [
-          { url: "https://www.laligaprogramacion.com/dazn/laliga", name: "LaLiga Programación" },
-          { url: "https://www.laligaprogramacion.com/movistar/laliga", name: "LaLiga Programación" },
-          { url: "https://www.movistar.es/tv/agenda-deportiva/calendario-laliga-futbol-televisados", name: "Guía de Movistar" }
-        ];
+        const monthNumbers = { enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, octubre: 10, noviembre: 11, diciembre: 12 };
+        const seasonDateYear = month => month >= 8 ? 2026 : 2027;
+        const toDayNumber = (day, month) => {
+          const m = monthNumbers[normalize(month)];
+          if (!m) return null;
+          return Math.floor(Date.UTC(seasonDateYear(m), m - 1, Number(day)) / 86400000);
+        };
+        const stripHtml = html => html
+          .replace(/<script[\s\S]*?<\/script>/gi, " ")
+          .replace(/<style[\s\S]*?<\/style>/gi, " ")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/&nbsp;|&#160;/gi, " ")
+          .replace(/&amp;/gi, "&")
+          .replace(/&quot;/gi, '"')
+          .replace(/&#39;|&apos;/gi, "'")
+          .replace(/&lt;/gi, "<")
+          .replace(/&gt;/gi, ">")
+          .replace(/\s+/g, " ")
+          .trim();
         const aliases = value => {
           const key = normalize(value);
-          const parts = key.split(" ").filter(Boolean);
           const list = [key];
           if (key.includes("real betis")) list.push("betis");
           if (key.includes("athletic club")) list.push("athletic");
           if (key.includes("atletico madrid")) list.push("atletico");
-          if (key.includes("racing de santander")) list.push("racing santander", "racing club");
+          if (key.includes("racing")) list.push("r racing club", "racing club", "racing santander");
           if (key.includes("real sociedad")) list.push("real sociedad");
-          if (key.includes("celta vigo")) list.push("celta");
-          if (key.includes("espanyol")) list.push("espanol");
-          if (parts.length > 2) list.push(parts.slice(-2).join(" "));
+          if (key.includes("celta")) list.push("celta");
+          if (key.includes("espanyol")) list.push("espanol", "espanyol");
+          if (key.includes("osasuna")) list.push("osasuna");
+          if (key.includes("alaves")) list.push("alaves");
+          if (key.includes("deportivo")) list.push(key.includes("alaves") ? "deportivo alaves" : "rc deportivo");
+          if (key.includes("barcelona")) list.push("barcelona");
+          if (key.includes("real madrid")) list.push("real madrid");
           return [...new Set(list.filter(Boolean))];
         };
         const homeAliases = aliases(home), awayAliases = aliases(away);
+        const containsTeam = (text, teamAliases) => teamAliases.some(alias => text.includes(normalize(alias)));
+        const classify = snippet => {
+          const channels = [];
+          const platforms = [];
+          if (/dazn\s*en\s*abierto/i.test(snippet)) {
+            channels.push("DAZN EN ABIERTO");
+            platforms.push("DAZN");
+          }
+          if (/dazn\s*laliga/i.test(snippet)) {
+            channels.push("DAZN LaLiga");
+            platforms.push("DAZN");
+          }
+          if (/movistar\s*laliga/i.test(snippet)) {
+            channels.push("Movistar LALIGA");
+            platforms.push("Movistar Plus+");
+          }
+          if (/orange\s*futbol\s*1/i.test(snippet)) {
+            channels.push("Orange Fútbol 1");
+            platforms.push("Orange TV");
+          }
+          if (/movistar\s*plus\+/i.test(snippet) && !channels.includes("Movistar LALIGA")) {
+            channels.push("Movistar Plus+");
+            platforms.push("Movistar Plus+");
+          }
+          if (/\bdazn\b/i.test(snippet) && !channels.some(item => item.startsWith("DAZN"))) {
+            channels.push("DAZN");
+            platforms.push("DAZN");
+          }
+          return { channel: [...new Set(channels)].join(" · "), platform: [...new Set(platforms)].join(" / ") };
+        };
+
+        const sources = [];
+        // La guía de jornadas permite localizar la emisión por fecha y equipos,
+        // sin mantener excepciones manuales para partidos concretos.
+        if (/^\d{4}-\d{2}-\d{2}$/.test(matchDate)) {
+          try {
+            const indexUrl = "https://www.laligaprogramacion.com/calendario/2026-2027";
+            const indexResponse = await fetch(indexUrl, {
+              headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINITY/1.0)", "accept": "text/html" },
+              cf: { cacheTtl: 900, cacheEverything: true }
+            });
+            if (indexResponse.ok) {
+              const indexHtml = await indexResponse.text();
+              const targetDay = Math.floor(Date.UTC(Number(matchDate.slice(0, 4)), Number(matchDate.slice(5, 7)) - 1, Number(matchDate.slice(8, 10))) / 86400000);
+              const links = [...indexHtml.matchAll(/<a\b[^>]*href=["']([^"']*\/calendario\/2026-2027\/jornada-(\d+))["'][^>]*>([\s\S]*?)<\/a>/gi)];
+              let selectedRound = "";
+              for (const link of links) {
+                const label = normalize(stripHtml(link[3]));
+                const dates = [...label.matchAll(/(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/g)];
+                if (!dates.length) continue;
+                const startDate = toDayNumber(dates[0][1], dates[0][2]);
+                const endMatch = dates.length > 1 ? dates[1] : dates[0];
+                const endDate = toDayNumber(endMatch[1], endMatch[2]);
+                if (startDate !== null && endDate !== null && targetDay >= startDate && targetDay <= endDate) {
+                  selectedRound = link[2];
+                  break;
+                }
+              }
+              if (selectedRound) {
+                sources.push({
+                  url: "https://www.laligaprogramacion.com/calendario/2026-2027/jornada-" + selectedRound,
+                  name: "LaLiga Programación"
+                });
+              }
+            }
+          } catch (_) {}
+        }
+        sources.push(
+          { url: "https://www.laliga.com/iframes/external-consumer-broadcast", name: "LaLiga" },
+          { url: "https://www.laligaprogramacion.com/dazn/laliga", name: "LaLiga Programación" },
+          { url: "https://www.laligaprogramacion.com/movistar/laliga", name: "LaLiga Programación" },
+          { url: "https://www.movistar.es/tv/agenda-deportiva/calendario-laliga-futbol-televisados", name: "Guía de Movistar" }
+        );
+
         for (const source of sources) {
           try {
             const upstream = await fetch(source.url, {
-              headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINETY/1.0)", "accept": "text/html" },
+              headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINITY/1.0)", "accept": "text/html" },
               cf: { cacheTtl: 300, cacheEverything: true }
             });
             if (!upstream.ok) continue;
             const html = await upstream.text();
-            const plain = html
-              .replace(/<script[\s\S]*?<\/script>/gi, " ")
-              .replace(/<style[\s\S]*?<\/style>/gi, " ")
-              .replace(/<[^>]+>/g, " ")
-              .replace(/&nbsp;|&#160;/gi, " ")
-              .replace(/&amp;/gi, "&")
-              .replace(/&quot;/gi, '"')
-              .replace(/&#39;|&apos;/gi, "'")
-              .replace(/\s+/g, " ");
-            const text = normalize(plain);
-            const positions = aliasesList => aliasesList.map(alias => ({ alias, index: text.indexOf(normalize(alias)) })).filter(item => item.index >= 0);
+            const text = normalize(stripHtml(html));
+            const positions = aliasesList => aliasesList
+              .map(alias => ({ alias, index: text.indexOf(normalize(alias)) }))
+              .filter(item => item.index >= 0);
             const hp = positions(homeAliases), ap = positions(awayAliases);
             if (!hp.length || !ap.length) continue;
             let pair = null;
             for (const h of hp) for (const a of ap) {
               const distance = Math.abs(h.index - a.index);
-              if (distance < 700 && (!pair || distance < pair.distance)) pair = { h, a, distance };
+              if (distance < 180 && (!pair || distance < pair.distance)) pair = { h, a, distance };
             }
             if (!pair) continue;
-            const from = Math.max(0, Math.min(pair.h.index, pair.a.index) - 260);
-            const to = Math.min(plain.length, Math.max(pair.h.index, pair.a.index) + 360);
+            const from = Math.max(0, Math.min(pair.h.index, pair.a.index) - 70);
+            const to = Math.min(text.length, Math.max(pair.h.index, pair.a.index) + 260);
             const snippet = text.slice(from, to);
-            let channel = "", platform = "";
-            if (/DAZN\s*EN\s*ABIERTO/i.test(snippet)) { channel = "DAZN EN ABIERTO"; platform = "DAZN"; }
-            else if (/DAZN\s*LALIGA/i.test(snippet)) { channel = "DAZN LaLiga"; platform = "DAZN"; }
-            else if (/\bDAZN\b/i.test(snippet)) { channel = "DAZN"; platform = "DAZN"; }
-            else if (/MOVISTAR\s*LALIGA/i.test(snippet)) { channel = "Movistar LALIGA"; platform = "Movistar Plus+"; }
-            else if (/LALIGA\s*TV\s*HYPERMOTION/i.test(snippet)) { channel = "LaLiga TV Hypermotion"; platform = "Varios operadores"; }
-            if (!channel) continue;
+            const detected = classify(snippet);
+            if (!detected.channel) continue;
             result.available = true;
             result.confirmed = true;
-            result.channel = channel;
-            result.platform = platform;
-            result.note = "Emisión asignada a este encuentro según la guía de programación. Comprueba el paquete contratado y el dial de tu operador.";
+            result.channel = detected.channel;
+            result.platform = detected.platform;
+            result.note = detected.channel.includes("DAZN EN ABIERTO")
+              ? "La guía identifica una emisión en abierto para este encuentro. Comprueba las condiciones de acceso de tu operador."
+              : "Emisión asignada a este encuentro según la guía de programación. El acceso depende del servicio y del paquete contratado.";
+            if (detected.channel.includes("Movistar LALIGA")) result.note += " En Movistar Plus+ corresponde al dial 54/57.";
+            if (detected.channel.includes("DAZN LaLiga")) result.note += " En Movistar Plus+ corresponde a los diales 55/58.";
             result.source = source.name;
             result.source_url = source.url;
             break;
