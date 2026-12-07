@@ -645,11 +645,14 @@ function renderLineupNames(players){
 async function loadMatchLineups(match){
  const status=document.getElementById("lineupStatus"),host=document.getElementById("lineupContent");
  if(!status||!host)return;
- const id=String(match?.id||"");
- if(!/^\d{1,20}$/.test(id)){status.textContent="El proveedor no ofrece un identificador compatible para consultar las alineaciones de este partido.";return}
+ const id=String(match?.id||match?.match_id||"");
  const competition=broadcastCompetitionSlug(match);
+ const home=match?.home_team?.name||"";
+ const away=match?.away_team?.name||"";
+ const date=match?.start_time||match?.date||"";
  try{
-  const response=await fetch(DEFAULT_API_BASE+"/api/match-lineups?id="+encodeURIComponent(id)+"&competition="+encodeURIComponent(competition)+"&_="+Date.now(),{cache:"no-store"});
+  const params=new URLSearchParams({id,competition,home,away,date,_:String(Date.now())});
+  const response=await fetch(DEFAULT_API_BASE+"/api/match-lineups?"+params.toString(),{cache:"no-store"});
   const data=await response.json();
   if(!response.ok||!data.available||!Array.isArray(data.teams)||!data.teams.length){status.textContent=data.note||data.error||"Las alineaciones todavía no están publicadas.";return}
   status.textContent=data.confirmed?"Alineaciones confirmadas por el proveedor":"Información parcial del proveedor · pendiente el once completo";
