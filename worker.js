@@ -567,7 +567,7 @@ export default {
           if (!Array.isArray(entries) || !entries.length) return;
           const name = team && (team.displayName || team.name || team.shortDisplayName) || "";
           let bucket = buckets.find(item => item.name && name && item.name === name);
-          if (!bucket) { bucket = { name, formation: team && (team.formation || team.form || "") || "", players: [] }; buckets.push(bucket); }
+          if (!bucket) { bucket = { name, formation: team && (team.formation || team.form || "") || "", color: String(team && (team.color || team.teamColor) || ""), alternateColor: String(team && (team.alternateColor || team.alternateTeamColor) || ""), players: [] }; buckets.push(bucket); }
           for (const entry of entries) {
             const athlete = entry.athlete || entry.player || entry;
             if (!athlete || !(athlete.displayName || athlete.fullName || athlete.name)) continue;
@@ -602,6 +602,8 @@ export default {
         }
         const teams = buckets.slice(0, 2).map(team => ({
           name: team.name,
+          color: team.color,
+          alternateColor: team.alternateColor,
           formation: team.formation || "",
           players: team.players,
           starters: team.players.filter(p => p.starter),
