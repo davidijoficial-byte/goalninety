@@ -641,17 +641,23 @@ function renderMatchStats(data){
 }
 async function loadMatchStats(match){
  const host=$('#matchStats');if(!host)return;
- const matchId=match?.id??match?.match_id??match?.fixture_id??'';
- const home=typeof match?.home_team==='string'?match.home_team:(match?.home_team?.name||'');
- const away=typeof match?.away_team==='string'?match.away_team:(match?.away_team?.name||'');
- const date=match?.start_time||match?.date||'';
- if(!matchId&&!home&&!away){host.innerHTML='<div class="notice">No hay datos suficientes para identificar este encuentro.</div>';return}
+ const rawId=match?.id??match?.match_id??match?.fixture_id??match?.event_id??'';
+ const matchId=/^\d{1,20}$/.test(String(rawId))?String(rawId):'';
+ const teamName=value=>typeof value==='string'?value:(value?.name||value?.display_name||value?.displayName||'');
+ const home=teamName(match?.home_team)||teamName(match?.home)||match?.home_team_name||match?.home_name||'';
+ const away=teamName(match?.away_team)||teamName(match?.away)||match?.away_team_name||match?.away_name||'';
+ const rawDate=match?.start_time||match?.date||match?.match_date||match?.datetime||match?.kickoff||'';
+ let date=String(rawDate);
+ const iso=date.match(/^(\d{4})-(\d{2})-(\d{2})/);
+ const dmy=date.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+ if(iso)date=iso[1]+iso[2]+iso[3];else if(dmy)date=dmy[3]+dmy[2].padStart(2,'0')+dmy[1].padStart(2,'0');
+ if(!matchId&&(!home||!away||!/^\d{8}$/.test(date))){host.innerHTML='<div class="notice">No se puede identificar el partido: faltan el identificador, los equipos o la fecha.</div>';return}
  const historical=match.status==='final';
  host.innerHTML='<p class="muted">'+(historical?'Consultando estadísticas del partido finalizado…':'Consultando estadísticas oficiales del encuentro…')+'</p>';
  try{
-  const comp=String(match.competition||match.competition_name||'LaLiga').toLowerCase();
+  const comp=String(match.competition||match.competition_name||match.league||'LaLiga').toLowerCase();
   const slug=comp.includes('premier')?'premier':comp.includes('bundes')?'bundesliga':comp.includes('serie')?'seriea':comp.includes('ligue')?'ligue1':comp.includes('champions')?'champions':'laliga';
-  const params=new URLSearchParams({id:String(matchId),competition:slug,home,away,date});
+  const params=new URLSearchParams({id:matchId,competition:slug,home,away,date});
   const data=await request('/api/match-stats?'+params.toString());
   host.innerHTML=(historical?'<div class="radar-demo-tag">◷ MODO DEMOSTRACIÓN · PARTIDO FINALIZADO</div>':'')+renderMatchStats(data);
  }catch(e){host.innerHTML='<div class="notice">No se han podido cargar las estadísticas: '+esc(e.message)+'</div>'}
