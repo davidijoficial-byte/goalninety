@@ -226,6 +226,9 @@ export default {
           { url: "https://www.movistar.es/tv/agenda-deportiva/calendario-laliga-futbol-televisados", name: "Guía de Movistar" }
         );
 
+        const foundChannels = [];
+        const foundPlatforms = [];
+        const foundSources = [];
         for (const source of sources) {
           try {
             const upstream = await fetch(source.url, {
@@ -254,19 +257,33 @@ export default {
             const snippet = text.slice(from, to);
             const detected = classify(snippet);
             if (!detected.channel) continue;
-            result.available = true;
-            result.confirmed = true;
-            result.channel = detected.channel;
-            result.platform = detected.platform;
-            result.note = detected.channel.includes("DAZN EN ABIERTO")
-              ? "La guía identifica una emisión en abierto para este encuentro. Comprueba las condiciones de acceso de tu operador."
-              : "Emisión asignada a este encuentro según la guía de programación. El acceso depende del servicio y del paquete contratado.";
-            if (detected.channel.includes("Movistar LALIGA")) result.note += " En Movistar Plus+ corresponde al dial 54/57.";
-            if (detected.channel.includes("DAZN LaLiga")) result.note += " En Movistar Plus+ corresponde a los diales 55/58.";
-            result.source = source.name;
-            result.source_url = source.url;
-            break;
+            for (const channel of detected.channel.split(" · ")) {
+              if (channel && !foundChannels.includes(channel)) foundChannels.push(channel);
+            }
+            for (const platform of detected.platform.split(" / ")) {
+              if (platform && !foundPlatforms.includes(platform)) foundPlatforms.push(platform);
+            }
+            if (!foundSources.some(item => item.name === source.name)) foundSources.push(source);
           } catch (_) {}
+        }
+        // Si una fuente solo dice DAZN y otra identifica el canal concreto,
+        // mostramos el canal concreto en lugar de duplicar la plataforma.
+        if (foundChannels.some(channel => channel.startsWith("DAZN EN ABIERTO") || channel === "DAZN LaLiga")) {
+          const genericIndex = foundChannels.indexOf("DAZN");
+          if (genericIndex >= 0) foundChannels.splice(genericIndex, 1);
+        }
+        if (foundChannels.length) {
+          result.available = true;
+          result.confirmed = true;
+          result.channel = foundChannels.join(" · ");
+          result.platform = foundPlatforms.join(" / ");
+          result.note = foundChannels.includes("DAZN EN ABIERTO")
+            ? "La guía identifica una emisión en abierto para este encuentro. Comprueba las condiciones de acceso de tu operador."
+            : "Emisión asignada a este encuentro según las guías de programación. El acceso depende del servicio y del paquete contratado.";
+          if (foundChannels.includes("Movistar LALIGA")) result.note += " En Movistar Plus+ corresponde al dial 54/57.";
+          if (foundChannels.includes("DAZN LaLiga")) result.note += " En Movistar Plus+ corresponde a los diales 55/58.";
+          result.source = [...new Set(foundSources.map(item => item.name))].join(" + ");
+          result.source_url = foundSources[0] && foundSources[0].url || "";
         }
       } else {
         const rights = {
