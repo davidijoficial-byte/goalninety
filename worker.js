@@ -388,7 +388,7 @@ export default {
     if (url.pathname === "/api/team-logo") {
       const name = (url.searchParams.get("name") || "").trim();
       if (!name) return new Response(null, { status: 404 });
-      const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
       const cache = caches.default;
       const cacheKey = new Request("https://goalninety-cache.invalid/team-logo-v1-" + encodeURIComponent(normalize(name)));
       const cached = await cache.match(cacheKey);
@@ -524,8 +524,8 @@ export default {
       const cache = caches.default;
       try {
         // La agenda principal de GOALNINITY usa IDs de API-Ninjas; se resuelve el evento equivalente de ESPN por equipos y fecha.
-        if (!/^\\d{1,20}$/.test(id)) {
-          if (!home || !away || !/^\\d{8}$/.test(dateKey)) {
+        if (!/^\d{1,20}$/.test(id)) {
+          if (!home || !away || !/^\d{8}$/.test(dateKey)) {
             return json({ available: false, error: "No se puede identificar el partido: faltan los equipos o la fecha.", teams: [] }, 200);
           }
           const scoreboardUrl = "https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/scoreboard?dates=" + dateKey;
@@ -535,7 +535,7 @@ export default {
           });
           if (!scoreboard.ok) return json({ available: false, error: "No se pudo localizar el encuentro en el calendario del proveedor.", teams: [] }, 200);
           const board = await scoreboard.json();
-          const norm = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const norm = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
           const sameTeam = (x, y) => {
             const nx = norm(x), ny = norm(y);
             return !!nx && !!ny && (nx === ny || nx.includes(ny) || ny.includes(nx));
@@ -548,7 +548,7 @@ export default {
             const eventDate = String(item.date || competition.date || "").replace(/[^0-9]/g, "").slice(0, 8);
             return eventDate === dateKey && sameTeam(h.team && (h.team.displayName || h.team.name), home) && sameTeam(a.team && (a.team.displayName || a.team.name), away);
           });
-          if (!event || !/^\\d{1,20}$/.test(String(event.id || ""))) {
+          if (!event || !/^\d{1,20}$/.test(String(event.id || ""))) {
             return json({ available: false, error: "Todavía no se ha localizado este partido en el calendario de alineaciones del proveedor.", teams: [] }, 200);
           }
           id = String(event.id);
@@ -630,14 +630,14 @@ export default {
       const dateKey = rawDate.replace(/[^0-9]/g, "").slice(0, 8);
       const cache = caches.default;
       // API-Ninjas y ESPN usan IDs distintos: resolver el evento de ESPN por equipos y fecha.
-      if (homeName && awayName && /^\\d{8}$/.test(dateKey)) {
+      if (homeName && awayName && /^\d{8}$/.test(dateKey)) {
         const boardResponse = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/scoreboard?dates=" + dateKey, {
           headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINITY/1.0)", "accept": "application/json" },
           cf: { cacheTtl: 60, cacheEverything: true }
         });
         if (!boardResponse.ok) return json({ error: "No se pudo localizar el partido en el calendario de estadísticas.", provider_status: boardResponse.status }, 502);
         const board = await boardResponse.json();
-        const norm = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const norm = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
         const sameTeam = (x, y) => { const nx = norm(x), ny = norm(y); return !!nx && !!ny && (nx === ny || nx.includes(ny) || ny.includes(nx)); };
         const event = (board.events || []).find(item => {
           const competition = (item.competitions || [])[0] || {};
@@ -647,10 +647,10 @@ export default {
           const eventDate = String(item.date || competition.date || "").replace(/[^0-9]/g, "").slice(0, 8);
           return eventDate === dateKey && sameTeam(h.team && (h.team.displayName || h.team.name), homeName) && sameTeam(a.team && (a.team.displayName || a.team.name), awayName);
         });
-        if (event && /^\\d{1,20}$/.test(String(event.id || ""))) id = String(event.id);
-        else if (!/^\\d{1,20}$/.test(id)) return json({ error: "No se ha encontrado el encuentro en el calendario de estadísticas." }, 404);
+        if (event && /^\d{1,20}$/.test(String(event.id || ""))) id = String(event.id);
+        else if (!/^\d{1,20}$/.test(id)) return json({ error: "No se ha encontrado el encuentro en el calendario de estadísticas." }, 404);
       }
-      if (!/^\\d{1,20}$/.test(id)) return json({ error: "Identificador de partido no válido." }, 400);
+      if (!/^\d{1,20}$/.test(id)) return json({ error: "Identificador de partido no válido." }, 400);
       const key = new Request("https://goalninety-cache.invalid/match-stats-" + code + "-" + id);
       const cached = await cache.match(key);
       if (cached) return cached;
