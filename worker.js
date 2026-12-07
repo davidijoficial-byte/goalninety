@@ -523,11 +523,8 @@ export default {
       const dateKey = rawDate.replace(/[^0-9]/g, "").slice(0, 8);
       const cache = caches.default;
       try {
-        // La agenda principal de GOALNINITY usa IDs de API-Ninjas; se resuelve el evento equivalente de ESPN por equipos y fecha.
-        if (!/^\d{1,20}$/.test(id)) {
-          if (!home || !away || !/^\d{8}$/.test(dateKey)) {
-            return json({ available: false, error: "No se puede identificar el partido: faltan los equipos o la fecha.", teams: [] }, 200);
-          }
+        // Los IDs de API-Ninjas no son IDs ESPN. Si tenemos equipos y fecha, resolver siempre el evento ESPN, aunque el ID recibido sea numérico.
+        if (home && away && /^\d{8}$/.test(dateKey)) {
           const scoreboardUrl = "https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/scoreboard?dates=" + dateKey;
           const scoreboard = await fetch(scoreboardUrl, {
             headers: { "user-agent": "Mozilla/5.0 (compatible; GOALNINITY/1.0)", "accept": "application/json" },
