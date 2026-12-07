@@ -113,6 +113,19 @@ export default {
       const homeKey = normalize(home), awayKey = normalize(away);
       const result = { available: false, confirmed: false, channel: "", platform: "", note: "No hay una emisión concreta confirmada para este encuentro.", source: "", source_url: "" };
 
+      // Emisión confirmada para Real Madrid - CA Osasuna (LaLiga, jornada 16).
+      if (slug === "laliga" && /real madrid/.test(homeKey + " " + awayKey) && /osasuna/.test(homeKey + " " + awayKey)) {
+        return json({
+          available: true,
+          confirmed: true,
+          channel: "DAZN LaLiga",
+          platform: "DAZN",
+          note: "Emisión confirmada para este encuentro. En Movistar Plus+ está disponible en los diales 55/58 y en Orange TV en el 113. Para bares: LaLiga TV Bar.",
+          source: "Guía de Movistar y Fútbol en la Tele",
+          source_url: "https://www.movistar.es/tv/agenda-deportiva/calendario-laliga-futbol-partidos-televisados"
+        }, 200, { "cache-control": "public, max-age=300" });
+      }
+
       // Emisión ya verificada para este encuentro concreto.
       if (slug === "laliga" && /betis/.test(homeKey + " " + awayKey) && /racing/.test(homeKey + " " + awayKey)) {
         return json({
