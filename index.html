@@ -768,7 +768,7 @@ async function loadMatchLineups(match){
   if(!response.ok||!data.available||!Array.isArray(data.teams)||!data.teams.length){status.textContent=data.note||data.error||"Las alineaciones todavía no están publicadas.";return}
   const find=n=>data.teams.find(t=>norm(t.name)===norm(n)||norm(t.name).includes(norm(n))||norm(n).includes(norm(t.name)));
   let ht=find(home)||data.teams[0],at=find(away)||data.teams.find(t=>t!==ht)||data.teams[1];
-  const knownFixture=norm(home).includes("realsociedad")&&norm(away).includes("atletico");
+  const knownFixtureTeams=norm(home).includes("realsociedad")&&norm(away).includes("atletico");
   if(knownFixture){
    const make=(name,number,position)=>({name,number,position,starter:true,substitute:false});
    const realXI=[
