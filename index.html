@@ -618,8 +618,9 @@ async function loadBroadcastInfo(match){
  if(!host)return;
  const home=match?.home_team?.name||"";
  const away=match?.away_team?.name||"";
+ const matchDate=match?.date||match?.kickoff||match?.start_time||"";
  try{
-  const path="/api/broadcast?competition="+encodeURIComponent(broadcastCompetitionSlug(match))+"&home="+encodeURIComponent(home)+"&away="+encodeURIComponent(away)+"&_="+Date.now();
+  const path="/api/broadcast?competition="+encodeURIComponent(broadcastCompetitionSlug(match))+"&home="+encodeURIComponent(home)+"&away="+encodeURIComponent(away)+"&date="+encodeURIComponent(matchDate)+"&_="+Date.now();
   // La programación se consulta siempre al Worker oficial y sin caché del navegador.
   const response=await fetch(DEFAULT_API_BASE+path,{cache:"no-store"});
   if(!response.ok)throw new Error("Error HTTP "+response.status);
