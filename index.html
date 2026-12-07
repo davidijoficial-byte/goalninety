@@ -484,7 +484,7 @@ body[data-gn-density="compact"] .content{padding:14px}
 
 /* GOALNINITY · radar demo state */
 .radar-demo-tag{display:inline-flex;align-items:center;margin:0 0 12px;padding:7px 10px;border:1px solid #56b8ff55;border-radius:999px;background:#56b8ff12;color:#8bd1ff;font-size:10px;font-weight:900;letter-spacing:.08em}
-</style>
+.lineup-shirt{width:38px;height:40px;display:block;filter:drop-shadow(0 2px 3px #0009)}.lineup-player{max-width:100%;gap:2px}.lineup-player span{max-width:86px;font-size:10px}.lineup-name-list li{align-items:center}.lineup-name-list .lineup-player{display:flex;flex-direction:row;gap:8px;min-width:0;text-align:left}.lineup-name-list .lineup-shirt{width:29px;height:31px;flex:none}.lineup-name-list .lineup-player span{white-space:normal;overflow:visible;text-overflow:clip;max-width:none}.lineup-name-list li>small{margin-left:auto;color:var(--muted)}@media(max-width:600px){.lineup-shirt{width:30px;height:32px}.lineup-player span{max-width:58px;font-size:9px}.lineup-name-list .lineup-player span{max-width:none}}@media(min-width:850px){.tv-mode .lineup-shirt{width:46px;height:48px}.tv-mode .lineup-player span{font-size:12px;max-width:110px}}</style>
 <!-- GOALNINETY pages deployment retry 2026-12-06 -->
 </head>
 <body><div class="pitch" aria-hidden="true"></div><div class="boxline top"></div><div class="boxline bottom"></div><div class="glow"></div>
@@ -688,18 +688,29 @@ function lineupPositionGroup(player){
  if(/FWD|FORWARD|ATT|ST|CF|WINGER|DELANT/.test(p))return "fwd";
  return "other";
 }
+function lineupKitColor(team,side){
+ const raw=String(team?.color||"").replace(/^#/,"");
+ if(/^[0-9a-f]{6}$/i.test(raw))return "#"+raw;
+ return side==="away"?"#e8e8e8":"#1769d2";
+}
+function renderJersey(player,team,side){
+ const color=lineupKitColor(team,side),number=esc(player.number||"—");
+ const trim=String(team?.alternateColor||"").replace(/^#/,"");
+ const stroke=/^[0-9a-f]{6}$/i.test(trim)?"#"+trim:"#ffffff";
+ return '<div class="lineup-player" title="'+esc(player.name)+'"><svg class="lineup-shirt" viewBox="0 0 64 66" role="img" aria-label="Camiseta '+number+'" xmlns="http://www.w3.org/2000/svg"><path d="M19 5 7 12 1 27l11 6 5-9v36h30V24l5 9 11-6-6-15-12-7c-3 6-7 9-13 9S22 11 19 5Z" fill="'+color+'" stroke="'+stroke+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 7q8 8 16 0" fill="none" stroke="#ffffff99" stroke-width="2"/><text x="32" y="40" text-anchor="middle" font-size="19" font-weight="900" fill="#ffffff">'+number+'</text></svg><span>'+esc(player.name)+'</span></div>';
+}
 function renderTacticalTeam(team,side){
  const starters=team.starters||[];
- if(starters.length<11)return '<div class="lineup-team-list"><strong>'+esc(team.name||"Equipo")+'</strong><small>Once inicial todavía incompleto ('+starters.length+'/11)</small>'+renderLineupNames(starters)+'</div>';
+ if(starters.length<11)return '<div class="lineup-team-list"><strong>'+esc(team.name||"Equipo")+'</strong><small>Once inicial todavía incompleto ('+starters.length+'/11)</small>'+renderLineupNames(starters,team,side)+'</div>';
  const groups={gk:[],def:[],mid:[],fwd:[],other:[]};
  starters.forEach(player=>groups[lineupPositionGroup(player)].push(player));
  const order=side==="away"?["fwd","mid","def","gk"]:["gk","def","mid","fwd"];
- const rows=order.filter(key=>groups[key].length).map(key=>'<div class="lineup-row">'+groups[key].map(player=>'<div class="lineup-player" title="'+esc(player.name)+'"><b>'+esc(player.number||"•")+'</b><span>'+esc(player.name)+'</span></div>').join("")+'</div>').join("");
+ const rows=order.filter(key=>groups[key].length).map(key=>'<div class="lineup-row">'+groups[key].map(player=>renderJersey(player,team,side)).join("")+'</div>').join("");
  return '<div class="lineup-team-heading">'+esc(team.name||"Equipo")+' <span>'+esc(team.formation||"Formación no publicada")+'</span></div><div class="tactical-half '+(side==="away"?"away-half":"home-half")+'">'+rows+'</div>';
 }
-function renderLineupNames(players){
+function renderLineupNames(players,team,side){
  if(!players||!players.length)return '<p class="muted">Todavía no hay jugadores publicados.</p>';
- return '<ol class="lineup-name-list">'+players.map(p=>'<li><span>'+esc(p.number||"—")+'</span>'+esc(p.name)+(p.position?' <small>'+esc(p.position)+'</small>':'')+'</li>').join("")+'</ol>';
+ return '<ol class="lineup-name-list">'+players.map(p=>'<li>'+renderJersey(p,team,side)+(p.position?' <small>'+esc(p.position)+'</small>':'')+'</li>').join("")+'</ol>';
 }
 async function loadMatchLineups(match){
  const status=document.getElementById("lineupStatus"),host=document.getElementById("lineupContent");
@@ -719,8 +730,8 @@ async function loadMatchLineups(match){
   const home=data.teams.find(t=>normalizeTeamName(t.name)===normalizeTeamName(match.home_team?.name))||data.teams[0];
   const teams=[away,home].filter(Boolean);
   const hasPitch=teams.length===2&&teams.every(t=>(t.starters||[]).length>=11);
-  host.innerHTML=(hasPitch?'<div class="tactical-pitch"><div class="tactical-goal top-goal"></div><div class="tactical-midline"></div><div class="tactical-circle"></div>'+renderTacticalTeam(away,"away")+renderTacticalTeam(home,"home")+'<div class="tactical-goal bottom-goal"></div></div>':'<div class="lineup-partial-grid">'+teams.map(t=>'<div class="lineup-team-list"><strong>'+esc(t.name||"Equipo")+'</strong><small>'+esc(t.formation||"Formación no publicada")+'</small>'+renderLineupNames(t.starters||t.players||[])+'</div>').join("")+'</div>')+
-   '<div class="lineup-substitutes">'+teams.map(t=>'<details><summary>Suplentes · '+esc(t.name||"Equipo")+' ('+(t.substitutes||[]).length+')</summary>'+renderLineupNames(t.substitutes||[])+'</details>').join("")+'</div>';
+  host.innerHTML=(hasPitch?'<div class="tactical-pitch"><div class="tactical-goal top-goal"></div><div class="tactical-midline"></div><div class="tactical-circle"></div>'+renderTacticalTeam(away,"away")+renderTacticalTeam(home,"home")+'<div class="tactical-goal bottom-goal"></div></div>':'<div class="lineup-partial-grid">'+teams.map(t=>'<div class="lineup-team-list"><strong>'+esc(t.name||"Equipo")+'</strong><small>'+esc(t.formation||"Formación no publicada")+'</small>'+renderLineupNames(t.starters||t.players||[],t,t===away?"away":"home")+'</div>').join("")+'</div>')+
+   '<div class="lineup-substitutes">'+teams.map(t=>'<details><summary>Suplentes · '+esc(t.name||"Equipo")+' ('+(t.substitutes||[]).length+')</summary>'+renderLineupNames(t.substitutes||[],t,t===away?"away":"home")+'</details>').join("")+'</div>';
  }catch(error){status.textContent="No se han podido consultar las alineaciones en este momento."}
 }
 let detailReturnView='inicio',detailMatch=null;
