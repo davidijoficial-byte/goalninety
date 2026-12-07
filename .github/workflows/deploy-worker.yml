@@ -55,3 +55,5 @@ jobs:
           echo "$broadcast" | jq -e '.confirmed == true and .channel == "DAZN LaLiga" and .platform == "DAZN"'
           betis_alaves="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Real%20Betis&away=Deportivo%20Alaves")"
           echo "$betis_alaves" | jq -e '.confirmed == true and .channel == "DAZN LaLiga" and .platform == "DAZN"'
+          real_madrid_osasuna="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Real%20Madrid&away=CA%20Osasuna")"
+          echo "$real_madrid_osasuna" | jq -e '.confirmed == true and .channel == "DAZN LaLiga" and .platform == "DAZN"'
