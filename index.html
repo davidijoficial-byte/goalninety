@@ -738,7 +738,7 @@ function renderTacticalTeam(team,side){
  starters.forEach(player=>groups[lineupPositionGroup(player)].push(player));
  const order=side==="away"?["fwd","mid","def","gk"]:["gk","def","mid","fwd"];
  const rows=order.filter(key=>groups[key].length).map(key=>'<div class="lineup-row">'+groups[key].map(player=>renderJersey(player,team,side)).join("")+'</div>').join("");
- return '<div class="lineup-team-heading">'+esc(team.name||"Equipo")+' <span>'+esc(team.formation||"Formación no publicada")+'</span></div><div class="tactical-half '+(side==="away"?"away-half":"home-half")+'">'+rows+'</div>';
+ return '<div class="lineup-team-heading">'+esc(team.name||"Equipo")+' <span>'+esc(lineupFormationLabel(team))+'</span></div><div class="tactical-half '+(side==="away"?"away-half":"home-half")+'">'+rows+'</div>';
 }
 function renderLineupNames(players,team,side){
  if(!players||!players.length)return '<p class="muted">Todavía no hay jugadores publicados.</p>';
