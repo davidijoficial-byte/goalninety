@@ -56,4 +56,5 @@ jobs:
           levante_alaves="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Levante%20UD&away=Deportivo%20Alaves&date=2026-12-12")"
           echo "$levante_alaves" | jq -e '.confirmed == true and (.channel | contains("DAZN EN ABIERTO")) and (.channel | contains("Movistar LALIGA"))'
           villarreal_rayo="$(curl --fail --silent --show-error --retry 3 --retry-delay 2 "$WORKER_URL/api/broadcast?competition=laliga&home=Villarreal%20CF&away=Rayo%20Vallecano&date=2026-12-12")"
+          echo "Villarreal-Rayo broadcast: $villarreal_rayo"
           echo "$villarreal_rayo" | jq -e '.confirmed == true and .channel == "Movistar LALIGA"'
