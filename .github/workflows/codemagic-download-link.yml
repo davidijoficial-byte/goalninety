@@ -1,0 +1,46 @@
+name: Create GOALNINETY IPA download link
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-download-link:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create temporary Codemagic download URL
+        env:
+          CODEMAGIC_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CODEMAGIC_API_TOKEN:-}" ]; then
+            echo "Missing GitHub secret CODEMAGIC_API_TOKEN." >&2
+            exit 1
+          fi
+
+          ARTIFACT_URL="https://api.codemagic.io/artifacts/835f522e-2fe9-4e58-b891-3301800ae269/3e1bc9b4-beae-46a3-b33d-4bd4a24c1878/GOALNINETY-iOS.ipa"
+          EXPIRES_AT=$(date -u -d "+7 days" +%s)
+
+          RESPONSE=$(curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json" \
+            -H "x-auth-token: ${CODEMAGIC_API_TOKEN}" \
+            -d "{\"expiresAt\": ${EXPIRES_AT}}" \
+            -X POST "${ARTIFACT_URL}/public-url")
+
+          PUBLIC_URL=$(printf '%s' "$RESPONSE" | jq -r '.url // empty')
+          if [ -z "$PUBLIC_URL" ]; then
+            echo "Codemagic did not return a public download URL." >&2
+            printf '%s\n' "$RESPONSE" >&2
+            exit 1
+          fi
+
+          {
+            echo "## GOALNINETY iOS download"
+            echo
+            echo "[Download GOALNINETY-iOS.ipa]($PUBLIC_URL)"
+            echo
+            echo "This link expires in 7 days. Anyone with the link can download the IPA until it expires."
+          } >> "$GITHUB_STEP_SUMMARY"
