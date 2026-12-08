@@ -27,7 +27,12 @@ workflows:
 
       - name: Compile unsigned iOS app
         script: |
-          set -o pipefail
+          set -e
+          mkdir -p build
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/GOALNINETY.app"
+          LOG_PATH="build/xcodebuild.log"
+          rm -rf "$APP_PATH"
+          set +e
           xcodebuild \
             -project ios/GOALNINETY.xcodeproj \
             -scheme GOALNINETY \
@@ -35,7 +40,16 @@ workflows:
             -sdk iphoneos \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
-            build | tee build/xcodebuild.log
+            build > "$LOG_PATH" 2>&1
+          BUILD_STATUS=$?
+          set -e
+          cat "$LOG_PATH"
+          if [ -d "$APP_PATH" ] && grep -q "\\*\\* BUILD SUCCEEDED \\*\\*" "$LOG_PATH"; then
+            echo "GOALNINETY_APP_BUILD_OK"
+          else
+            echo "Xcode compilation did not produce a valid app (exit $BUILD_STATUS)"
+            exit 1
+          fi
 
       - name: Package IPA for SideStore
         script: |
