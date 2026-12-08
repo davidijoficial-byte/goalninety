@@ -2,6 +2,10 @@ name: Create GOALNINETY IPA download link
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/codemagic-download-link.yml'
 
 permissions:
   contents: read
