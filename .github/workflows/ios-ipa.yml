@@ -1,0 +1,53 @@
+name: Build GOALNINETY iOS IPA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'public/index.html'
+      - '.github/workflows/ios-ipa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec ios/project.yml --project ios
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project ios/GOALNINETY.xcodeproj \
+            -scheme GOALNINETY \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA for SideStore
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/GOALNINETY.app"
+          test -d "$APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          /usr/bin/zip -qry GOALNINETY-iOS.ipa Payload
+          test -s GOALNINETY-iOS.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: GOALNINETY-iOS-IPA
+          path: GOALNINETY-iOS.ipa
+          if-no-files-found: error
+          retention-days: 30
