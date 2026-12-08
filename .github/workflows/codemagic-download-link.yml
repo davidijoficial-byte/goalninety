@@ -16,11 +16,11 @@ jobs:
     steps:
       - name: Create temporary Codemagic download URL and download IPA
         env:
-          CODEMAGIC_API_TOKEN: \${{ secrets.CODEMAGIC_API_TOKEN }}
+          CODEMAGIC_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
         run: |
           set -euo pipefail
 
-          if [ -z "\${CODEMAGIC_API_TOKEN:-}" ]; then
+          if [ -z "${CODEMAGIC_API_TOKEN:-}" ]; then
             echo "Missing GitHub secret CODEMAGIC_API_TOKEN." >&2
             exit 1
           fi
@@ -28,11 +28,11 @@ jobs:
           ARTIFACT_URL="https://api.codemagic.io/artifacts/835f522e-2fe9-4e58-b891-3301800ae269/3e1bc9b4-beae-46a3-b33d-4bd4a24c1878/GOALNINETY-iOS.ipa"
           EXPIRES_AT=$(date -u -d "+7 days" +%s)
 
-          RESPONSE=$(curl --fail-with-body --silent --show-error \\
-            -H "Content-Type: application/json" \\
-            -H "x-auth-token: \${CODEMAGIC_API_TOKEN}" \\
-            -d "{\\"expiresAt\\": \${EXPIRES_AT}}" \\
-            -X POST "\${ARTIFACT_URL}/public-url")
+          RESPONSE=$(curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json" \
+            -H "x-auth-token: ${CODEMAGIC_API_TOKEN}" \
+            -d "{\"expiresAt\": ${EXPIRES_AT}}" \
+            -X POST "${ARTIFACT_URL}/public-url")
 
           PUBLIC_URL=$(printf '%s' "$RESPONSE" | jq -r '.url // empty')
           if [ -z "$PUBLIC_URL" ]; then
