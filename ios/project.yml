@@ -1,0 +1,25 @@
+name: GOALNINETY
+options:
+  bundleIdPrefix: com.goalninety
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  GOALNINETY:
+    type: application
+    platform: iOS
+    sources:
+      - path: Goalninety
+        excludes:
+          - project.yml
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.goalninety.ios
+        PRODUCT_NAME: GOALNINETY
+        INFOPLIST_KEY_CFBundleDisplayName: GOALNINETY
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: YES
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0
+        IPHONEOS_DEPLOYMENT_TARGET: 15.0
+        TARGETED_DEVICE_FAMILY: "1,2"
