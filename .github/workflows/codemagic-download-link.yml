@@ -41,7 +41,7 @@ jobs:
             echo "## GOALNINETY iOS download"
             echo
             echo "[Download GOALNINETY-iOS.ipa]($PUBLIC_URL)"
-          echo "IPA_PUBLIC_URL=$PUBLIC_URL"
             echo
             echo "This link expires in 7 days. Anyone with the link can download the IPA until it expires."
           } >> "$GITHUB_STEP_SUMMARY"
+          echo "IPA_PUBLIC_URL=$PUBLIC_URL"
